@@ -5,13 +5,12 @@ No local GPU required - all processing via Internet APIs.
 """
 
 import os
-from src.config import llm
-from google.api_core.exceptions import ResourceExhausted
-from langchain_core.messages import HumanMessage
+from PIL import Image
 from PIL import Image
 import base64
 import io
 from dotenv import load_dotenv
+from src.sarvam_service import sarvam_service
 
 # Load environment variables
 load_dotenv()
@@ -65,107 +64,78 @@ def get_languages_for_ocr(target_lang):
     Returns language name for better OCR accuracy.
     """
     lang_map = {
-        'hindi': 'Hindi',
+        'assamese': 'Assamese',
         'bengali': 'Bengali',
+        'bodo': 'Bodo',
+        'dogri': 'Dogri',
+        'english': 'English',
+        'gujarati': 'Gujarati',
+        'hindi': 'Hindi',
+        'kannada': 'Kannada',
+        'kashmiri': 'Kashmiri',
+        'konkani': 'Konkani',
+        'maithili': 'Maithili',
+        'malayalam': 'Malayalam',
+        'manipuri': 'Manipuri',
         'marathi': 'Marathi',
+        'nepali': 'Nepali',
+        'odia': 'Odia',
+        'punjabi': 'Punjabi',
+        'sanskrit': 'Sanskrit',
+        'santali': 'Santali',
+        'sindhi': 'Sindhi',
         'tamil': 'Tamil',
         'telugu': 'Telugu',
-        'spanish': 'Spanish',
-        'french': 'French',
-        'german': 'German',
-        'japanese': 'Japanese',
-        'russian': 'Russian',
-        'arabic': 'Arabic',
-        'english': 'English'
+        'urdu': 'Urdu'
     }
     
-    return lang_map.get(target_lang.lower(), 'English')
+    return lang_map.get(target_lang.lower(), target_lang.capitalize())
 
 
 def extract_text_from_image(image_path, target_lang='english'):
     """
-    Extract text from image using Google Gemini Vision API (cloud-based, no GPU needed).
+    Extract text from image using cloud OCR (Google Gemini Vision API).
     
     Args:
         image_path: Path to the image file
-        target_lang: Target language for translation (used as OCR hint)
+        target_lang: Target language for translation/OCR hint
     
     Returns:
         str: Extracted text from the image
     """
+    print(f"🔍 Performing cloud OCR using Google Gemini Vision API")
     try:
-        # Get language hint
-        language_hint = get_languages_for_ocr(target_lang)
-        print(f"🔍 Performing cloud-based OCR with language hint: {language_hint}")
+        import google.generativeai as genai
+        import os
+        from PIL import Image
         
-        # Read image file
-        with open(image_path, 'rb') as image_file:
-            image_data = image_file.read()
-        
-        # Enhanced OCR prompt for better text extraction
-        prompt = f"""You are an expert OCR (Optical Character Recognition) system with exceptional accuracy.
-
-Your task is to extract ALL text from this image with MAXIMUM precision and completeness.
-
-EXTRACTION REQUIREMENTS:
-1. Extract text EXACTLY as it appears in the image - character-perfect accuracy
-2. Preserve the ORIGINAL LAYOUT including line breaks, spacing, and paragraph structure
-3. Do NOT translate, modify, or interpret the text - extract it verbatim
-4. The text may be in {language_hint}, English, or multiple languages - handle all correctly
-5. Include ALL visible text: headers, titles, body text, captions, labels, and footnotes
-6. Maintain proper reading order (top-to-bottom, left-to-right, or appropriate for the language)
-7. If no readable text is found, respond with "[NO_TEXT_FOUND]"
-
-OUTPUT FORMAT: Plain text only, preserving the original structure. No commentary, analysis, or additional explanations.
-
-Extract the text now:
-"""
-        
-        # Use Gemini's multimodal capability
-        from langchain_google_genai import ChatGoogleGenerativeAI
-        from langchain_core.messages import HumanMessage
-        
-        # Get API key from environment
         api_key = os.getenv("GEMINI_API_KEY")
         if not api_key:
-            raise Exception("GEMINI_API_KEY not found in environment variables")
+             raise ValueError("GEMINI_API_KEY is missing in environment variables.")
         
-        # Create vision model with explicit API key
-        # Using Gemini 2.0 Flash for multimodal (vision) support
-        vision_model = ChatGoogleGenerativeAI(
-            model="gemini-2.0-flash-exp",  # ✅ Gemini 2.0 Flash with vision support
-            temperature=0.0,  # Deterministic output for OCR
-            api_key=api_key  # ✅ Explicitly pass API key to avoid credential errors
-        )
+        genai.configure(api_key=api_key)
         
-        # Create message with image
-        message = HumanMessage(
-            content=[
-                {"type": "text", "text": prompt},
-                {
-                    "type": "image_url",
-                    "image_url": f"data:image/jpeg;base64,{base64.b64encode(image_data).decode()}"
-                }
-            ]
-        )
+        img = Image.open(image_path)
         
-        # Get response
-        response = vision_model.invoke([message])
-        extracted_text = response.content if hasattr(response, 'content') else str(response)
+        model = genai.GenerativeModel('gemini-2.5-flash-lite')
         
-        # Ensure it's a string
-        if not isinstance(extracted_text, str):
-            extracted_text = str(extracted_text)
+        prompt = f"Extract all the readable text from this image exactly as it appears. Ensure the formatting is preserved as much as possible. Pay attention to the expected language context which might involve {target_lang}."
         
-        # Check if text was found
-        if "[NO_TEXT_FOUND]" in extracted_text or not extracted_text.strip():
-            raise Exception("No text could be extracted from the image")
+        response = model.generate_content([prompt, img])
         
+        extracted_text = response.text
+        
+        if not extracted_text or not extracted_text.strip():
+            raise Exception("No text could be extracted from the image by Gemini")
+            
         print(f"✅ Cloud OCR extracted text successfully")
         print(f"   Length: {len(extracted_text)} characters")
         
         return extracted_text.strip()
-    
+        
+    except ImportError:
+        print("❌ google-generativeai not installed. Please `pip install google-generativeai`.")
+        raise Exception("google-generativeai is not installed. Cannot perform image OCR.")
     except Exception as e:
         print(f"❌ OCR extraction failed: {e}")
         import traceback
@@ -175,7 +145,7 @@ Extract the text now:
 
 def translate_ocr_text(text, target_lang):
     """
-    Translate extracted OCR text using LLM.
+    Translate extracted OCR text using Sarvam AI.
     
     Args:
         text: Text to translate
@@ -184,48 +154,30 @@ def translate_ocr_text(text, target_lang):
     Returns:
         str: Translated text
     """
+    if target_lang.lower() == 'auto':
+        print("🌐 Target language is 'auto' - skipping translation.")
+        return text.strip() if text else ""
+        
     try:
         if not text or not text.strip():
             return ""
+            
+        print(f"🌐 Translating OCR text to {target_lang} using Sarvam AI...")
         
-        # Enhanced translation prompt for OCR text
-        prompt = f"""You are an expert professional translator specializing in {target_lang}.
-
-Your task is to translate the following OCR-extracted text to {target_lang} with the HIGHEST quality standards.
-
-CONTEXT: This text was extracted from an image using OCR, so focus on producing a clean, fluent translation.
-
-QUALITY REQUIREMENTS:
-1. Produce FLUENT, NATURAL-SOUNDING translations that read like they were originally written in {target_lang}
-2. Maintain the ORIGINAL MEANING, TONE, and INTENT precisely
-3. Use appropriate {target_lang} grammar, vocabulary, idioms, and cultural expressions
-4. Preserve ALL formatting including line breaks and paragraph structure
-5. Ensure the translation flows naturally and reads smoothly
-6. Fix any minor OCR errors while preserving the original meaning
-7. Maintain consistency in terminology and style throughout the text
-
-INPUT TEXT:
----
-{text}
----
-
-OUTPUT: Provide ONLY the high-quality translated text with no additional commentary, explanations, or metadata.
-"""
-        
-        print(f"🌐 Translating text to {target_lang}...")
-        response = llm.invoke(prompt)
-        translated_text = response.content if hasattr(response, 'content') else str(response)
-        
-        if not isinstance(translated_text, str):
-            translated_text = str(translated_text)
-        
-        print(f"✅ Translation completed")
-        return translated_text.strip()
-    
-    except ResourceExhausted:
-        raise Exception("Translation failed: You have exceeded your API quota for the day. Please try again later.")
+        try:
+            # Enforcing 100% Sarvam AI for translation after OCR
+            detected_lang_name = sarvam_service.detect_language(text)
+            print(f"✅ Sarvam Detected OCR language: {detected_lang_name}")
+            
+            # Use Sarvam's translate_text with include_transliteration=False for OCR
+            translated_text = sarvam_service.translate_text(text, target_lang, detected_lang_name, include_transliteration=False)
+            return translated_text.strip()
+        except Exception as e:
+            print(f"⚠️ Sarvam translation failed ({e}). Returning original OCR text.")
+            return text.strip()
+            
     except Exception as e:
-        print(f"❌ Translation failed: {e}")
+        print(f"❌ Translation process completely failed: {e}")
         raise
 
 

@@ -1,363 +1,1003 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- The file path for the CSS is assumed to be correct based on your project structure -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=11">
+    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Phosphor Icons (Thin line-art style) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <title>BhashaSetu</title>
 </head>
-<!-- The body tag is where the dark mode data-theme attribute will be applied -->
-<body>
-    <div class="app-container">
-        <!-- Professional Left Sidebar Navigation -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <div class="logo">
-                    <i class="fas fa-language"></i>
-                    <span class="logo-text">Translator</span>
-                </div>
-            </div>
-            
-            <nav class="sidebar-nav">
-                <button class="nav-item active" data-tab="tab-text">
-                    <i class="fas fa-font"></i>
-                    <span class="nav-text">Text Translation</span>
-                    <div class="nav-indicator"></div>
-                </button>
-                
-                <button class="nav-item" data-tab="tab-document">
-                    <i class="fas fa-file-alt"></i>
-                    <span class="nav-text">Document Translation</span>
-                    <div class="nav-indicator"></div>
-                </button>
-                
-                <button class="nav-item" data-tab="tab-image">
-                    <i class="fas fa-image"></i>
-                    <span class="nav-text">Image Translation</span>
-                    <div class="nav-indicator"></div>
-                </button>
-                
-                <button class="nav-item" data-tab="tab-history">
-                    <i class="fas fa-history"></i>
-                    <span class="nav-text">History</span>
-                    <div class="nav-indicator"></div>
-                </button>
 
-                <!-- NEW: Settings Tab Button -->
-                <button class="nav-item" data-tab="tab-settings">
-                    <i class="fas fa-cog"></i> <!-- Gear icon -->
-                    <span class="nav-text">Settings</span>
-                    <div class="nav-indicator"></div>
-                </button>
-            </nav>
-            
-            <div class="sidebar-footer">
-                <p class="footer-text">Made by Blank D Coders</p>
+<body data-theme="light">
+
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="app-sidebar">
+            <div class="logo-area" style="padding: 10px 0;">
+                <img src="{{ url_for('static', filename='images/bhashasetu_logo.png') }}" class="logo-icon"
+                    alt="BhashaSetu Logo"
+                    style="width: 40px; height: 40px; border-radius: 8px; object-fit: cover; background: transparent;">
+                <span class="logo-text">BhashaSetu</span>
             </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-tab="tab-home"><i class="ph ph-house"
+                        style="font-size: 1.25rem; width: 24px;"></i>
+                    Home</button>
+                <div class="sidebar-section-title" style="margin-top: 15px; margin-bottom: 8px;">Playground</div>
+                <button class="nav-item" data-tab="tab-text"><i class="ph ph-translate"
+                        style="font-size: 1.25rem; width: 24px;"></i>
+                    Text Translation</button>
+                <button class="nav-item" data-tab="tab-document"><i class="ph ph-files"
+                        style="font-size: 1.25rem; width: 24px;"></i>
+                    Document Translation</button>
+                <button class="nav-item" data-tab="tab-image"><i class="ph ph-sparkle"
+                        style="font-size: 1.25rem; width: 24px;"></i> Image
+                    Translation</button>
+                <button class="nav-item" data-tab="tab-audio"><i class="ph ph-microphone"
+                        style="font-size: 1.25rem; width: 24px;"></i>
+                    Voice Translation</button>
+                <div class="sidebar-section-title" style="margin-top: 15px; margin-bottom: 8px;">Workspace</div>
+                <button class="nav-item" data-tab="tab-history"><i class="ph ph-clock-counter-clockwise"
+                        style="font-size: 1.25rem; width: 24px;"></i>
+                    History</button>
+                <button class="nav-item" data-tab="tab-favorites"><i class="ph ph-star"
+                        style="font-size: 1.25rem; width: 24px;"></i>
+                    Favorites</button>
+                <button class="nav-item" data-tab="tab-settings"><i class="ph ph-gear"
+                        style="font-size: 1.25rem; width: 24px;"></i>
+                    Settings</button>
+            </nav>
         </aside>
 
-        <!-- Main Content Area -->
+        <!-- Main Content Wrapper -->
         <main class="main-content">
-            <!-- Header -->
-            <header class="content-header">
-                <h1 class="page-title">Universal Document Translator</h1>
-                <p class="page-subtitle">Translate text, documents, and images with AI-powered precision</p>
-            </header>
-            <!-- Text Translation Tab -->
-            <section id="tab-text" class="tab-content active">
-                <h2>Text Translation</h2>
-                <div class="form-group">
-                    <label for="target-language-select">Select Target Language:</label>
-                    <select id="target-language-select" name="target_lang">
-                        <option value="hindi" selected>Hindi (हिन्दी)</option>
-                        <option value="bengali">Bengali (বাংলা)</option>
-                        <option value="marathi">Marathi (मराठी)</option>
-                        <option value="tamil">Tamil (தமிழ்)</option>
-                        <option value="telugu">Telugu (తెలుగు)</option>
-                        <option value="irish">Irish (Gaeilge)</option>
-                        <option value="italian">Italian (Italiano)</option>
-                        <option value="spanish">Spanish (Español)</option>
-                        <option value="french">French (Français)</option>
-                        <option value="german">German (Deutsch)</option>
-                        <option value="japanese">Japanese (日本語)</option>
-                        <option value="russian">Russian (Русский)</option>
-                        <option value="arabic">Arabic (العربية)</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="text-input">Enter text to translate:</label>
-                    <textarea id="text-input" rows="6" placeholder="Type or paste your text here..."></textarea>
-                </div>
-                <button id="translate-text-btn" class="btn">Translate Text</button>
-                <div id="text-translation-result" class="translation-result" style="display: none;">
-                    <h3>Translated Text:</h3>
-                    <div class="text-output">
-                        <pre id="text-translation-output"></pre>
-                    </div>
-                </div>
-            </section>
 
-            <!-- Document Translation Tab -->
-            <section id="tab-document" class="tab-content">
-                <h2>Translate a Document</h2>
-                <div class="form-group">
-                    <label for="doc-target-language-select">Select Target Language:</label>
-                    <select id="doc-target-language-select" name="target_lang">
-                        <option value="hindi" selected>Hindi (हिन्दी)</option>
-                        <option value="bengali">Bengali (বাংলা)</option>
-                        <option value="marathi">Marathi (मराठी)</option>
-                        <option value="tamil">Tamil (தமிழ்)</option>
-                        <option value="telugu">Telugu (తెలుగు)</option>
-                        <option value="irish">Irish (Gaeilge)</option>
-                        <option value="spanish">Spanish (Español)</option>
-                        <option value="french">French (Français)</option>
-                        <option value="german">German (Deutsch)</option>
-                        <option value="japanese">Japanese (日本語)</option>
-                        <option value="russian">Russian (Русский)</option>
-                        <option value="arabic">Arabic (العربية)</option>
-                    </select>
-                </div>
-                <form id="doc-upload-form" class="upload-form" enctype="multipart/form-data">
-                    <div class="form-group">
-                        <label for="doc-file-input">Choose a .pdf or .docx file:</label>
-                        <input type="file" id="doc-file-input" name="file" accept=".pdf,.docx">
-                    </div>
-                    <button type="submit" class="btn">Translate Document</button>
-                </form>
-                <div id="doc-task-list" class="task-list">
-                    <!-- Document tasks will be dynamically added here -->
-                </div>
-                <div id="doc-download-section" class="download-section" style="display: none;">
-                    <h3>Translation Complete</h3>
-                    <p class="download-message">Your translated document is ready!</p>
-                    <a id="doc-download-btn" href="#" class="btn btn-download" download>Download Translated Document</a>
-                    <div class="file-info">
-                        <p><strong>Original File:</strong> <span id="doc-original-filename"></span></p>
-                        <p><strong>Target Language:</strong> <span id="doc-target-language"></span></p>
-                    </div>
-                </div>
-            </section>
+            <div class="content-area">
 
-            <!-- Image Translation Tab -->
-            <section id="tab-image" class="tab-content">
-                <h2>Extract & Translate Text from Image</h2>
-                <div class="form-group">
-                    <label for="image-target-language-select">Select Target Language:</label>
-                    <select id="image-target-language-select" name="target_lang">
-                        <option value="hindi" selected>Hindi (हिन्दी)</option>
-                        <option value="bengali">Bengali (বাংলা)</option>
-                        <option value="marathi">Marathi (मराठी)</option>
-                        <option value="tamil">Tamil (தமிழ்)</option>
-                        <option value="telugu">Telugu (తెలుగు)</option>
-                        <option value="irish">Irish (Gaeilge)</option>
-                        <option value="spanish">Spanish (Español)</option>
-                        <option value="french">French (Français)</option>
-                        <option value="german">German (Deutsch)</option>
-                        <option value="japanese">Japanese (日本語)</option>
-                        <option value="russian">Russian (Русский)</option>
-                        <option value="arabic">Arabic (العربية)</option>
-                    </select>
-                </div>
-                <form id="ocr-upload-form" class="upload-form" enctype="multipart/form-data">
-                    <div class="form-group">
-                        <label for="ocr-file-input">Choose a .png, .jpg, or .jpeg file:</label>
-                        <input type="file" id="ocr-file-input" name="file" accept="image/png,image/jpeg,image/jpg">
-                    </div>
-                    <button type="submit" class="btn" id="ocr-submit-btn">Extract & Translate Image</button>
-                </form>
-                
-                <!-- Image Preview Section -->
-                <div id="image-preview-container" class="image-preview-container" style="display: none;">
-                    <h3>Uploaded Image Preview</h3>
-                    <div class="image-preview-wrapper">
-                        <img id="image-preview" src="" alt="Uploaded image" class="image-preview">
-                        <div id="scanning-overlay" class="scanning-overlay">
-                            <div class="scan-line"></div>
-                            <p class="scan-text">Scanning document...</p>
-                        </div>
-                    </div>
-                    <div class="image-actions">
-                        <button id="cancel-ocr-btn" class="btn btn-secondary">Cancel</button>
-                    </div>
-                </div>
-                
-                <!-- OCR Progress -->
-                <div id="ocr-task-list" class="task-list">
-                    <!-- OCR tasks will be dynamically added here -->
-                </div>
-                
-                <!-- Enhanced Results with Selectable Text -->
-                <div id="ocr-results-container" class="ocr-results-enhanced" style="display: none;">
-                    <h3>✨ Extraction Complete</h3>
-                    <div class="results-grid">
-                        <!-- Original Text Panel -->
-                        <div class="result-panel">
-                            <div class="panel-header">
-                                <h4>📝 Original Extracted Text</h4>
-                                <button class="copy-btn" data-target="original-text-output-selectable" title="Copy all text">
-                                    <span class="copy-icon">📋</span> Copy
+                <!-- HOME TAB (DASHBOARD) -->
+                <section id="tab-home" class="tab-content active" style="height: 100%; overflow: hidden;">
+                    <!-- Top Block -->
+                    <div style="display: flex; justify-content: space-between; gap: 40px; margin-bottom: 20px;">
+                        <!-- Left Info -->
+                        <div style="flex: 1; max-width: 450px; display: flex; flex-direction: column;">
+                            <h2
+                                style="font-size: 1.8rem; margin-bottom: 8px; font-weight: 500; color: var(--text-dark);">
+                                Universal Translation Hub</h2>
+                            <p style="color: var(--text-muted); margin-bottom: 12px; font-size: 1rem;">Accurate.
+                                Nuanced. Expressive.</p>
+
+                            <div
+                                style="margin-bottom: 15px; text-align: left; animation: float 6s ease-in-out infinite;">
+                                <img src="/static/images/mascot.png"
+                                    style="width: 100%; max-width: 180px; border-radius: 20px; filter: drop-shadow(0 15px 30px rgba(0,0,0,0.12));"
+                                    alt="BhashaSetu Mascot">
+                            </div>
+
+                            <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 15px;">
+                                <button class="btn-sketch" style="padding: 10px 20px; font-size: 0.95rem;"
+                                    onclick="document.querySelector('[data-tab=tab-text]').click();">
+                                    Start Translating <i class="ph ph-arrow-right"
+                                        style="font-size: 1rem; vertical-align: middle;"></i>
                                 </button>
                             </div>
-                            <div class="selectable-text-container">
-                                <div id="original-text-output-selectable" class="selectable-text"></div>
+
+                            <!-- Trust Metrics -->
+                            <div style="margin-bottom: 15px;">
+                                <div
+                                    style="display: flex; gap: 12px; align-items: center; padding: 12px; background: rgba(59, 130, 246, 0.04); border-radius: 16px; border: 1px solid rgba(59, 130, 246, 0.08);">
+                                    <div
+                                        style="width: 40px; height: 40px; border-radius: 10px; background: var(--primary-blue); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                        <i class="ph ph-globe-hemisphere-east"
+                                            style="color: white; font-size: 1.4rem;"></i>
+                                    </div>
+                                    <div>
+                                        <div style="color: var(--text-dark); font-weight: 700; font-size: 1.05rem;">22+
+                                            Official Languages</div>
+                                        <div style="color: var(--text-muted); font-size: 0.8rem;">Bridging communication
+                                            across India.</div>
+                                    </div>
+                                </div>
                             </div>
-                            <p class="text-hint">Click and drag to select text, or click Copy to copy all</p>
+
+                            <!-- Core Features Description -->
+                            <div style="padding-top: 12px; border-top: 1px solid var(--border-color);">
+                                <h3
+                                    style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 12px;">
+                                    Core Capabilities</h3>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                                    <div style="background: var(--card-bg); padding: 10px; border-radius: 12px; border: 1px solid var(--border-color); transition: transform 0.2s;"
+                                        onmouseover="this.style.transform='translateY(-1px)'"
+                                        onmouseout="this.style.transform='none'">
+                                        <i class="ph ph-lightning"
+                                            style="color: #10B981; font-size: 1.2rem; margin-bottom: 6px; display: block;"></i>
+                                        <div style="font-weight: 600; font-size: 0.85rem; color: var(--text-dark);">
+                                            Instant Voice ASR</div>
+                                    </div>
+                                    <div style="background: var(--card-bg); padding: 10px; border-radius: 12px; border: 1px solid var(--border-color); transition: transform 0.2s;"
+                                        onmouseover="this.style.transform='translateY(-1px)'"
+                                        onmouseout="this.style.transform='none'">
+                                        <i class="ph ph-layout"
+                                            style="color: #3B82F6; font-size: 1.2rem; margin-bottom: 6px; display: block;"></i>
+                                        <div style="font-weight: 600; font-size: 0.85rem; color: var(--text-dark);">
+                                            Layout Preserving</div>
+                                    </div>
+                                    <div style="background: var(--card-bg); padding: 10px; border-radius: 12px; border: 1px solid var(--border-color); transition: transform 0.2s;"
+                                        onmouseover="this.style.transform='translateY(-1px)'"
+                                        onmouseout="this.style.transform='none'">
+                                        <i class="ph ph-quotes"
+                                            style="color: #F59E0B; font-size: 1.2rem; margin-bottom: 6px; display: block;"></i>
+                                        <div style="font-weight: 600; font-size: 0.85rem; color: var(--text-dark);">
+                                            Idiomatic Accuracy</div>
+                                    </div>
+                                    <div style="background: var(--card-bg); padding: 10px; border-radius: 12px; border: 1px solid var(--border-color); transition: transform 0.2s;"
+                                        onmouseover="this.style.transform='translateY(-1px)'"
+                                        onmouseout="this.style.transform='none'">
+                                        <i class="ph ph-globe"
+                                            style="color: #EF4444; font-size: 1.2rem; margin-bottom: 6px; display: block;"></i>
+                                        <div style="font-weight: 600; font-size: 0.85rem; color: var(--text-dark);">
+                                            Smart Auto-Sync</div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        
-                        <!-- Translated Text Panel -->
-                        <div class="result-panel">
-                            <div class="panel-header">
-                                <h4>🌍 Translated Text</h4>
-                                <button class="copy-btn" data-target="translated-text-output-selectable" title="Copy all text">
-                                    <span class="copy-icon">📋</span> Copy
+                        <!-- Right List -->
+                        <div style="flex: 1.5; display: flex; flex-direction: column; gap: 16px;">
+                            <!-- Item 1 -->
+                            <div style="display: flex; align-items: center; gap: 20px; padding: 20px 30px; border: 1px solid var(--border-color); border-radius: 50px; background: var(--card-bg); cursor: pointer; transition: all 0.2s;"
+                                onmouseover="this.style.boxShadow='var(--shadow-soft)'"
+                                onmouseout="this.style.boxShadow='none'"
+                                onclick="document.querySelector('[data-tab=tab-text]').click();">
+                                <div
+                                    style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #10B981, #A7F3D0); display: flex; align-items: center; justify-content: center;">
+                                    <i class="ph ph-translate" style="color: white; font-size: 1.5rem;"></i>
+                                </div>
+                                <div>
+                                    <div style="font-weight: 600; font-size: 1.05rem; color: var(--text-dark);">Text
+                                        Translation</div>
+                                    <div style="color: var(--text-muted); font-size: 0.9rem;">Type or paste text — 22
+                                        Languages</div>
+                                </div>
+                            </div>
+                            <!-- Item 2 -->
+                            <div style="display: flex; align-items: center; gap: 20px; padding: 20px 30px; border: 1px solid var(--border-color); border-radius: 50px; background: var(--card-bg); cursor: pointer; transition: all 0.2s;"
+                                onmouseover="this.style.boxShadow='var(--shadow-soft)'"
+                                onmouseout="this.style.boxShadow='none'"
+                                onclick="document.querySelector('[data-tab=tab-document]').click();">
+                                <div
+                                    style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #3B82F6, #BFDBFE); display: flex; align-items: center; justify-content: center;">
+                                    <i class="ph ph-files" style="color: white; font-size: 1.5rem;"></i>
+                                </div>
+                                <div>
+                                    <div style="font-weight: 600; font-size: 1.05rem; color: var(--text-dark);">Document
+                                        Hub</div>
+                                    <div style="color: var(--text-muted); font-size: 0.9rem;">Translate PDF & DOCX
+                                        preserving layout</div>
+                                </div>
+                            </div>
+                            <!-- Item 3 -->
+                            <div style="display: flex; align-items: center; gap: 20px; padding: 20px 30px; border: 1px solid var(--border-color); border-radius: 50px; background: var(--card-bg); cursor: pointer; transition: all 0.2s;"
+                                onmouseover="this.style.boxShadow='var(--shadow-soft)'"
+                                onmouseout="this.style.boxShadow='none'"
+                                onclick="document.querySelector('[data-tab=tab-image]').click();">
+                                <div
+                                    style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #F59E0B, #FDE68A); display: flex; align-items: center; justify-content: center;">
+                                    <i class="ph ph-sparkle" style="color: white; font-size: 1.5rem;"></i>
+                                </div>
+                                <div>
+                                    <div style="font-weight: 600; font-size: 1.05rem; color: var(--text-dark);">Image
+                                        OCR Translation</div>
+                                    <div style="color: var(--text-muted); font-size: 0.9rem;">Extract and translate text
+                                        from images</div>
+                                </div>
+                            </div>
+                            <!-- Item 4 -->
+                            <div style="display: flex; align-items: center; gap: 20px; padding: 20px 30px; border: 1px solid var(--border-color); border-radius: 50px; background: var(--card-bg); cursor: pointer; transition: all 0.2s;"
+                                onmouseover="this.style.boxShadow='var(--shadow-soft)'"
+                                onmouseout="this.style.boxShadow='none'"
+                                onclick="document.querySelector('[data-tab=tab-audio]').click();">
+                                <div
+                                    style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #EF4444, #FECACA); display: flex; align-items: center; justify-content: center;">
+                                    <i class="ph-fill ph-microphone-stage" style="color: white; font-size: 1.5rem;"></i>
+                                </div>
+                                <div>
+                                    <div style="font-weight: 600; font-size: 1.05rem; color: var(--text-dark);">Voice
+                                        Translation</div>
+                                    <div style="color: var(--text-muted); font-size: 0.9rem;">Speak and instantly
+                                        translate audio in 22 languages</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TEXT TRANSLATION TAB -->
+                <section id="tab-text" class="tab-content">
+
+                    <div class="text-translation-grid">
+                        <!-- Input Box -->
+                        <div class="translation-box">
+                            <div class="lang-header">
+                                <select id="source-language-select" class="lang-select">
+                                    <option value="auto" selected>Auto Detect</option>
+                                    <option value="assamese">Assamese (অসমীয়া)</option>
+                                    <option value="bengali">Bengali (বাংলা)</option>
+                                    <option value="bodo">Bodo (बड़ो)</option>
+                                    <option value="dogri">Dogri (डोगरी)</option>
+                                    <option value="english">English</option>
+                                    <option value="gujarati">Gujarati (ગુજરાતી)</option>
+                                    <option value="hindi">Hindi (हिन्दी)</option>
+                                    <option value="kannada">Kannada (ಕನ್ನಡ)</option>
+                                    <option value="kashmiri">Kashmiri (कॉशुर)</option>
+                                    <option value="konkani">Konkani (कोंकणी)</option>
+                                    <option value="maithili">Maithili (मैथिली)</option>
+                                    <option value="malayalam">Malayalam (മലയാളം)</option>
+                                    <option value="manipuri">Manipuri (ꯃꯤꯇꯩꯂꯣꯟ)</option>
+                                    <option value="marathi">Marathi (मराठी)</option>
+                                    <option value="nepali">Nepali (नेपाली)</option>
+                                    <option value="odia">Odia (ଓଡ଼ିଆ)</option>
+                                    <option value="punjabi">Punjabi (ਪੰਜਾਬੀ)</option>
+                                    <option value="sanskrit">Sanskrit (संस्कृतम्)</option>
+                                    <option value="santali">Santali (ᱥᱟᱱᱛᱟᱲᱤ)</option>
+                                    <option value="sindhi">Sindhi (سنڌي)</option>
+                                    <option value="tamil">Tamil (தமிழ்)</option>
+                                    <option value="telugu">Telugu (తెలుగు)</option>
+                                    <option value="urdu">Urdu (اردو)</option>
+                                </select>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="text-area-wrapper">
+                                <textarea id="text-input" placeholder="Enter text here..."></textarea>
+                                <i class="ph ph-microphone"
+                                    style="position:absolute; bottom:20px; right:20px; color: var(--text-muted); font-size:1.5rem; cursor:pointer; transition: color 0.2s;"
+                                    onmouseover="this.style.color='var(--primary-blue)'"
+                                    onmouseout="this.style.color='var(--text-muted)'"></i>
+                            </div>
+                        </div>
+
+                        <!-- Middle Controls -->
+                        <div class="translation-actions">
+                            <i id="swap-languages-btn" class="ph ph-arrows-left-right"
+                                style="font-size:2rem; color: var(--primary-blue); margin-bottom: 20px; cursor:pointer;"
+                                title="Swap Languages"></i>
+                            <button id="translate-text-btn" class="btn-sketch">Translate <i class="ph ph-arrow-right"
+                                    style="vertical-align: middle;"></i></button>
+
+                        </div>
+
+                        <!-- Output Box -->
+                        <div class="translation-box">
+                            <div class="lang-header">
+                                <select id="target-language-select" class="lang-select">
+                                    <option value="auto">Auto Detect</option>
+                                    <option value="assamese">Assamese (অসমীয়া)</option>
+                                    <option value="bengali">Bengali (বাংলা)</option>
+                                    <option value="bodo">Bodo (बड़ो)</option>
+                                    <option value="dogri">Dogri (डोगरी)</option>
+                                    <option value="english">English</option>
+                                    <option value="gujarati">Gujarati (ગુજરાતી)</option>
+                                    <option value="hindi" selected>Hindi (हिन्दी)</option>
+                                    <option value="kannada">Kannada (ಕನ್ನಡ)</option>
+                                    <option value="kashmiri">Kashmiri (कॉशुर)</option>
+                                    <option value="konkani">Konkani (कोंकणी)</option>
+                                    <option value="maithili">Maithili (मैथिली)</option>
+                                    <option value="malayalam">Malayalam (മലയാളം)</option>
+                                    <option value="manipuri">Manipuri (ꯃꯤꯇꯩꯂꯣꯟ)</option>
+                                    <option value="marathi">Marathi (मराठी)</option>
+                                    <option value="nepali">Nepali (नेपाली)</option>
+                                    <option value="odia">Odia (ଓଡ଼ିଆ)</option>
+                                    <option value="punjabi">Punjabi (ਪੰਜਾਬੀ)</option>
+                                    <option value="sanskrit">Sanskrit (संस्कृतम्)</option>
+                                    <option value="santali">Santali (ᱥᱟᱱᱛᱟᱲᱤ)</option>
+                                    <option value="sindhi">Sindhi (سنڌي)</option>
+                                    <option value="tamil">Tamil (தமிழ்)</option>
+                                    <option value="telugu">Telugu (తెలుగు)</option>
+                                    <option value="urdu">Urdu (اردو)</option>
+                                </select>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="text-area-wrapper">
+                                <textarea id="text-translation-output" readonly
+                                    placeholder="Translation will appear here..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom of text boxes row -->
+                    <div
+                        style="display:flex; justify-content:space-between; color: var(--text-muted); padding: 0 10px; margin-top: 15px;">
+                        <div>
+                            <label
+                                style="display: flex; align-items: center; gap: 8px; cursor: pointer; background: var(--bg-light); color: var(--text-dark); border: var(--border-width) solid var(--border-color); padding: 8px 16px; border-radius: 20px; font-size: 0.9rem; font-weight: 500; transition: all 0.2s;"
+                                onmouseover="this.style.borderColor='var(--primary-blue)'"
+                                onmouseout="this.style.borderColor='var(--border-color)'">
+                                <input type="checkbox" id="deep-analysis-toggle"
+                                    style="accent-color: var(--primary-blue); cursor: pointer; width: 16px; height: 16px;">
+                                <i class="ph ph-brain" style="color: var(--primary-blue); font-size: 1.1rem;"></i>
+                                Idiomatic & Context Translation (AI)
+                            </label>
+                        </div>
+                        <div style="display:flex; gap: 20px; align-items: center; justify-content: center;">
+                            <span id="add-to-favorites-btn" style="cursor:pointer; transition: color 0.2s;"
+                                onmouseover="this.style.color='var(--primary-blue)'"
+                                onmouseout="this.style.color='var(--text-muted)'"><i class="ph ph-star"
+                                    style="vertical-align: middle;"></i> Add to Favorites</span>
+                        </div>
+                    </div>
+
+                    <!-- Hidden container required by original JS, we mapped it to output directly but let's keep it safe -->
+                    <div id="text-translation-result" style="display:none;"></div>
+
+                    <!-- NEW: AI Context Card -->
+                    <div id="ai-context-card"
+                        style="display: none; margin-top: 25px; background: var(--card-bg); border: var(--border-width) solid var(--border-color); border-radius: var(--radius-lg); padding: 25px; box-shadow: var(--shadow-soft);">
+                        <h3
+                            style="color: var(--primary-blue); font-size: 1.1rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-brain"></i> Idiomatic Translation & Nuance Analysis
+                        </h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                            <div>
+                                <strong
+                                    style="color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">Transliteration</strong>
+                                <p id="ai-transliteration"
+                                    style="font-size: 1.05rem; color: var(--text-dark); margin-top: 5px; font-weight: 500;">
+                                </p>
+                            </div>
+                            <div>
+                                <strong
+                                    style="color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">Tone
+                                    Analysis</strong>
+                                <p id="ai-tone"
+                                    style="font-size: 1.05rem; color: var(--text-dark); margin-top: 5px; font-weight: 500;">
+                                </p>
+                            </div>
+                        </div>
+                        <div
+                            style="margin-bottom: 20px; background: var(--bg-light); padding: 15px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                            <strong
+                                style="color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">Cultural
+                                Nuance & Context</strong>
+                            <p id="ai-context"
+                                style="font-size: 0.95rem; color: var(--text-dark); margin-top: 8px; line-height: 1.6;">
+                            </p>
+                        </div>
+                        <div>
+                            <strong
+                                style="color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">Alternative
+                                Phrasing</strong>
+                            <ul id="ai-alternatives"
+                                style="font-size: 0.95rem; color: var(--text-dark); margin-top: 8px; padding-left: 20px; line-height: 1.6;">
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Recent Translations Strip (Visual only for now, could be made dynamic) -->
+                    <div class="recent-translations">
+                        <h3 class="recent-title">Recent Features</h3>
+                        <div class="recent-strip">
+                            <div class="recent-card">
+                                <div class="recent-card-icon"><i class="fas fa-file-alt"></i></div>
+                                <div>
+                                    <div style="font-weight:bold;">Document Translation</div>
+                                    <div style="font-size:0.9rem; opacity:0.8;">Extracts tables correctly</div>
+                                </div>
+                            </div>
+                            <div class="recent-card">
+                                <div class="recent-card-icon"><i class="fas fa-image"></i></div>
+                                <div>
+                                    <div style="font-weight:bold;">Image Translation</div>
+                                    <div style="font-size:0.9rem; opacity:0.8;">Multi-lingual OCR engine</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- DOCUMENT TRANSLATION TAB -->
+                <section id="tab-document" class="tab-content">
+                    <div
+                        style="max-width: 800px; margin: 0 auto; background: var(--card-bg); border-radius: 12px; padding: 32px; color: var(--text-dark); font-family: var(--font-main);">
+                        <!-- Top Row: Selectors -->
+                        <div style="display: flex; gap: 24px; margin-bottom: 24px;">
+                            <div style="flex: 1;">
+                                <label
+                                    style="display: block; font-size: 0.9rem; color: var(--text-muted); margin-bottom: 8px;">From</label>
+                                <div style="position: relative;">
+                                    <select id="doc-source-language-select"
+                                        style="width: 100%; background: var(--card-bg); border: 1px solid var(--border-color); color: var(--text-dark); padding: 12px 16px; border-radius: 8px; appearance: none; outline: none; cursor: pointer;">
+                                        <option value="auto" selected>Select language</option>
+                                        <option value="assamese">Assamese (অসমীয়া)</option>
+                                        <option value="bengali">Bengali (বাংলা)</option>
+                                        <option value="bodo">Bodo (बड़ो)</option>
+                                        <option value="dogri">Dogri (डोगरी)</option>
+                                        <option value="english">English</option>
+                                        <option value="gujarati">Gujarati (ગુજરાતી)</option>
+                                        <option value="hindi">Hindi (हिन्दी)</option>
+                                        <option value="kannada">Kannada (ಕನ್ನಡ)</option>
+                                        <option value="kashmiri">Kashmiri (कॉशुर)</option>
+                                        <option value="konkani">Konkani (कोंकणी)</option>
+                                        <option value="maithili">Maithili (मैथिली)</option>
+                                        <option value="malayalam">Malayalam (മലയാളം)</option>
+                                        <option value="manipuri">Manipuri (ꯃꯤꯇꯩꯂꯣꯟ)</option>
+                                        <option value="marathi">Marathi (मराठी)</option>
+                                        <option value="nepali">Nepali (नेपाली)</option>
+                                        <option value="odia">Odia (ଓଡ଼ିଆ)</option>
+                                        <option value="punjabi">Punjabi (ਪੰਜਾਬੀ)</option>
+                                        <option value="sanskrit">Sanskrit (संस्कृतम्)</option>
+                                        <option value="santali">Santali (ᱥᱟᱱᱛᱟᱲᱤ)</option>
+                                        <option value="sindhi">Sindhi (سنڌي)</option>
+                                        <option value="tamil">Tamil (தமிழ்)</option>
+                                        <option value="telugu">Telugu (తెలుగు)</option>
+                                        <option value="urdu">Urdu (اردو)</option>
+                                    </select>
+                                    <i class="ph ph-caret-down"
+                                        style="position: absolute; right: 16px; top: 14px; color: var(--text-muted); pointer-events: none;"></i>
+                                </div>
+                            </div>
+                            <div style="flex: 1;">
+                                <label
+                                    style="display: block; font-size: 0.9rem; color: var(--text-muted); margin-bottom: 8px;">To</label>
+                                <div style="position: relative;">
+                                    <select id="doc-target-language-select"
+                                        style="width: 100%; background: var(--card-bg); border: 1px solid var(--border-color); color: var(--text-dark); padding: 12px 16px; border-radius: 8px; appearance: none; outline: none; cursor: pointer;">
+                                        <option value="auto">Select language</option>
+                                        <option value="assamese">Assamese (অসমীয়া)</option>
+                                        <option value="bengali">Bengali (বাংলা)</option>
+                                        <option value="bodo">Bodo (बड़ो)</option>
+                                        <option value="dogri">Dogri (डोगरी)</option>
+                                        <option value="english">English</option>
+                                        <option value="gujarati">Gujarati (ગુજરાતી)</option>
+                                        <option value="hindi" selected>Hindi (हिन्दी)</option>
+                                        <option value="kannada">Kannada (ಕನ್ನಡ)</option>
+                                        <option value="kashmiri">Kashmiri (कॉशुर)</option>
+                                        <option value="konkani">Konkani (कोंकणी)</option>
+                                        <option value="maithili">Maithili (मैथिली)</option>
+                                        <option value="malayalam">Malayalam (മലയാളം)</option>
+                                        <option value="manipuri">Manipuri (ꯃꯤꯇꯩꯂꯣꯟ)</option>
+                                        <option value="marathi">Marathi (मराठी)</option>
+                                        <option value="nepali">Nepali (नेपाली)</option>
+                                        <option value="odia">Odia (ଓଡ଼ିଆ)</option>
+                                        <option value="punjabi">Punjabi (ਪੰਜਾਬੀ)</option>
+                                        <option value="sanskrit">Sanskrit (संस्कृतम्)</option>
+                                        <option value="santali">Santali (ᱥᱟᱱᱛᱟᱲᱤ)</option>
+                                        <option value="sindhi">Sindhi (سنڌي)</option>
+                                        <option value="tamil">Tamil (தமிழ்)</option>
+                                        <option value="telugu">Telugu (తెలుగు)</option>
+                                        <option value="urdu">Urdu (اردو)</option>
+                                    </select>
+                                    <i class="ph ph-caret-down"
+                                        style="position: absolute; right: 16px; top: 14px; color: var(--text-muted); pointer-events: none;"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Drag & Drop Zone -->
+                        <form id="doc-upload-form" style="margin-bottom: 0;">
+                            <label class="file-upload-lbl" for="doc-file-input"
+                                style="display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px dashed var(--border-color); border-radius: 12px; padding: 60px 20px; background: var(--bg-light); cursor: pointer; transition: all 0.2s; margin-bottom: 24px;"
+                                onmouseover="this.style.borderColor='var(--primary-blue)'"
+                                onmouseout="this.style.borderColor='var(--border-color)'">
+                                <i class="ph ph-cloud-arrow-up"
+                                    style="font-size: 2.5rem; color: var(--text-dark); margin-bottom: 16px;"></i>
+                                <div
+                                    style="font-size: 1.1rem; font-weight: 600; color: var(--text-dark); margin-bottom: 8px;">
+                                    Click or Drag to Upload Here</div>
+                                <div style="font-size: 0.9rem; color: var(--text-muted);">DOCX, PPTX or XLSX file, up to
+                                    30MB
+                                </div>
+                                <small id="doc-file-name-display"
+                                    style="color: var(--primary-blue); margin-top: 10px; display: block; font-weight: normal;"></small>
+                            </label>
+                            <input type="file" id="doc-file-input" name="file" accept=".pdf,.docx,.pptx,.xlsx"
+                                style="display: none;">
+
+                            <!-- Bottom Actions -->
+                            <div style="display: flex; justify-content: flex-end; gap: 12px; align-items: center;">
+                                <button type="button"
+                                    style="width: 44px; height: 44px; border-radius: 8px; background: var(--card-bg); border: 1px solid var(--border-color); color: var(--text-dark); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s;"
+                                    onmouseover="this.style.borderColor='var(--primary-blue)'"
+                                    onmouseout="this.style.borderColor='var(--border-color)'"
+                                    onclick="document.getElementById('doc-upload-form').reset(); document.getElementById('doc-file-name-display').textContent=''; document.querySelector('.file-upload-lbl').style.borderColor='var(--border-color)';">
+                                    <i class="ph ph-arrow-clockwise" style="font-size: 1.2rem;"></i>
+                                </button>
+                                <button type="submit"
+                                    style="background: #9A3412; color: #FFFFFF; border: none; padding: 0 24px; height: 44px; border-radius: 8px; font-weight: 500; font-size: 0.95rem; cursor: pointer; transition: all 0.2s;"
+                                    onmouseover="this.style.background='#7C2D12'"
+                                    onmouseout="this.style.background='#9A3412'">
+                                    Translate document
                                 </button>
                             </div>
-                            <div class="selectable-text-container">
-                                <div id="translated-text-output-selectable" class="selectable-text"></div>
-                            </div>
-                            <p class="text-hint">Click and drag to select text, or click Copy to copy all</p>
+                        </form>
+
+                        <div id="doc-task-list" style="margin-top: 20px;"></div>
+
+                        <div id="doc-download-section"
+                            style="display: none; text-align: center; margin-top: 20px; padding: 20px; border: 1px dashed var(--border-color); border-radius: 12px; background: var(--bg-light);">
+                            <a id="doc-download-btn" href="#"
+                                style="display: inline-block; background: #10B981; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600;">Download
+                                Translated PDF</a>
+                            <div style="margin-top: 10px; color: var(--text-muted);" id="doc-original-filename"></div>
+                            <div style="display:none;" id="doc-target-language"></div>
                         </div>
                     </div>
-                    
-                    <!-- Download Button -->
-                    <div class="download-section-compact">
-                        <a id="ocr-download-link" href="#" class="btn btn-download" style="display: none;">
-                            <span>⬇️</span> Download Complete Text (.txt)
-                        </a>
+                </section>
+
+                <!-- IMAGE TRANSLATION TAB -->
+                <section id="tab-image" class="tab-content">
+                    <div
+                        style="max-width: 800px; margin: 0 auto; background: var(--card-bg); border-radius: 12px; padding: 32px; color: var(--text-dark); font-family: var(--font-main);">
+                        <!-- Top Row: Selectors -->
+                        <div style="display: flex; gap: 24px; margin-bottom: 24px;">
+                            <div style="flex: 1;">
+                                <label
+                                    style="display: block; font-size: 0.9rem; color: var(--text-muted); margin-bottom: 8px;">From</label>
+                                <div style="position: relative;">
+                                    <select id="image-source-language-select"
+                                        style="width: 100%; background: var(--card-bg); border: 1px solid var(--border-color); color: var(--text-dark); padding: 12px 16px; border-radius: 8px; appearance: none; outline: none; cursor: pointer;">
+                                        <option value="auto" selected>Auto Detect</option>
+                                    </select>
+                                    <i class="ph ph-caret-down"
+                                        style="position: absolute; right: 16px; top: 14px; color: var(--text-muted); pointer-events: none;"></i>
+                                </div>
+                            </div>
+                            <div style="flex: 1;">
+                                <label
+                                    style="display: block; font-size: 0.9rem; color: var(--text-muted); margin-bottom: 8px;">To</label>
+                                <div style="position: relative;">
+                                    <select id="image-target-language-select" class="lang-select"
+                                        style="width: 100%; background: var(--card-bg); border: 1px solid var(--border-color); color: var(--text-dark); padding: 12px 16px; border-radius: 8px; appearance: none; outline: none; cursor: pointer;">
+                                        <option value="auto">Auto Detect</option>
+                                        <option value="assamese">Assamese (অসমীয়া)</option>
+                                        <option value="bengali">Bengali (বাংলা)</option>
+                                        <option value="bodo">Bodo (बड़ो)</option>
+                                        <option value="dogri">Dogri (डोगरी)</option>
+                                        <option value="english">English</option>
+                                        <option value="gujarati">Gujarati (ગુજરાતી)</option>
+                                        <option value="hindi" selected>Hindi (हिन्दी)</option>
+                                        <option value="kannada">Kannada (ಕನ್ನಡ)</option>
+                                        <option value="kashmiri">Kashmiri (कॉशुर)</option>
+                                        <option value="konkani">Konkani (कोंकणी)</option>
+                                        <option value="maithili">Maithili (मैथिली)</option>
+                                        <option value="malayalam">Malayalam (മലയാളം)</option>
+                                        <option value="manipuri">Manipuri (ꯃꯤꯇꯩꯂꯣꯟ)</option>
+                                        <option value="marathi">Marathi (मराठी)</option>
+                                        <option value="nepali">Nepali (नेपाली)</option>
+                                        <option value="odia">Odia (ଓଡ଼ିଆ)</option>
+                                        <option value="punjabi">Punjabi (ਪੰਜਾਬੀ)</option>
+                                        <option value="sanskrit">Sanskrit (संस्कृतम्)</option>
+                                        <option value="santali">Santali (ᱥᱟᱱᱛᱟᱲᱤ)</option>
+                                        <option value="sindhi">Sindhi (سنڌي)</option>
+                                        <option value="tamil">Tamil (தமிழ்)</option>
+                                        <option value="telugu">Telugu (తెలుగు)</option>
+                                        <option value="urdu">Urdu (اردو)</option>
+                                    </select>
+                                    <i class="ph ph-caret-down"
+                                        style="position: absolute; right: 16px; top: 14px; color: var(--text-muted); pointer-events: none;"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Drag & Drop Zone -->
+                        <form id="ocr-upload-form" style="margin-bottom: 0;">
+                            <label class="file-upload-lbl" for="ocr-file-input"
+                                style="display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px dashed var(--border-color); border-radius: 12px; padding: 60px 20px; background: var(--bg-light); cursor: pointer; transition: all 0.2s; margin-bottom: 24px;"
+                                onmouseover="this.style.borderColor='var(--primary-blue)'"
+                                onmouseout="this.style.borderColor='var(--border-color)'">
+                                <i class="ph ph-image"
+                                    style="font-size: 2.5rem; color: var(--text-dark); margin-bottom: 16px;"></i>
+                                <div
+                                    style="font-size: 1.1rem; font-weight: 600; color: var(--text-dark); margin-bottom: 8px;">
+                                    Click or Drag Image Here</div>
+                                <div style="font-size: 0.9rem; color: var(--text-muted);">PNG, JPG, or JPEG file, up to
+                                    10MB</div>
+                                <small id="ocr-file-name-display"
+                                    style="color: var(--primary-blue); margin-top: 10px; display: block; font-weight: normal;"></small>
+                            </label>
+                            <input type="file" id="ocr-file-input" name="file" accept="image/png,image/jpeg,image/jpg"
+                                style="display: none;">
+
+                            <!-- Bottom Actions -->
+                            <div style="display: flex; justify-content: flex-end; gap: 12px; align-items: center;">
+                                <button type="button"
+                                    style="width: 44px; height: 44px; border-radius: 8px; background: var(--card-bg); border: 1px solid var(--border-color); color: var(--text-dark); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s;"
+                                    onmouseover="this.style.borderColor='var(--primary-blue)'"
+                                    onmouseout="this.style.borderColor='var(--border-color)'"
+                                    onclick="document.getElementById('ocr-upload-form').reset(); document.getElementById('ocr-file-name-display').textContent=''; document.querySelector('#tab-image .file-upload-lbl').style.borderColor='var(--border-color)'; document.getElementById('image-preview-container').style.display='none';">
+                                    <i class="ph ph-arrow-clockwise" style="font-size: 1.2rem;"></i>
+                                </button>
+                                <button type="submit" id="ocr-submit-btn"
+                                    style="background: #9A3412; color: #FFFFFF; border: none; padding: 0 24px; height: 44px; border-radius: 8px; font-weight: 500; font-size: 0.95rem; cursor: pointer; transition: all 0.2s;"
+                                    onmouseover="this.style.background='#7C2D12'"
+                                    onmouseout="this.style.background='#9A3412'">
+                                    Extract & Translate
+                                </button>
+                            </div>
+                        </form>
+
+                        <div id="image-preview-container"
+                            style="display: none; margin-top: 20px; text-align: center; position: relative;">
+                            <img id="image-preview" src=""
+                                style="max-width: 100%; border: var(--border-width) solid var(--border-color); border-radius: 10px;">
+                            <div id="scanning-overlay"
+                                style="display: none; position: absolute; top:0;left:0;right:0;bottom:0; background:rgba(0,0,0,0.5); border-radius: 10px; align-items:center; justify-content:center; color:white; font-size:1.5rem; font-weight:bold;">
+                                Scanning...</div>
+                            <button id="cancel-ocr-btn" class="btn-sketch"
+                                style="background: var(--danger-color); margin-top: 10px;">Cancel</button>
+                        </div>
+
+                        <div id="ocr-task-list" style="margin-top: 20px;"></div>
+
+                        <div id="ocr-results-container"
+                            style="display: none; margin-top: 20px; border-top: 2px dashed var(--border-color); padding-top: 20px;">
+                            <div class="panel-header">
+                                <h4>Original Text</h4>
+                                <button class="copy-btn" data-target="original-text-output-selectable">Copy</button>
+                            </div>
+                            <div id="original-text-output-selectable" class="selectable-text"
+                                style="margin-bottom: 20px;">
+                            </div>
+
+                            <div class="panel-header">
+                                <h4>Translated Text</h4>
+                                <button class="copy-btn" data-target="translated-text-output-selectable">Copy</button>
+                            </div>
+                            <div id="translated-text-output-selectable" class="selectable-text"></div>
+
+                            <a id="ocr-download-link" href="#" class="btn-sketch"
+                                style="display: none; background: var(--success-color); margin-top: 15px;">Download
+                                .txt</a>
+                        </div>
                     </div>
-                </div>
+                </section>
+
+                <!-- VOICE TRANSLATION TAB -->
+                <section id="tab-audio" class="tab-content">
+                    <div
+                        style="max-width: 800px; margin: 0 auto; background: var(--card-bg); border-radius: 12px; padding: 32px; color: var(--text-dark); font-family: var(--font-main);">
+                        <!-- Header -->
+                        <div style="text-align: center; margin-bottom: 24px;">
+                            <h3 style="font-size: 1.6rem; margin-bottom: 8px;">
+                                <i class="ph ph-microphone-stage" style="color: var(--primary-blue);"></i> Voice
+                                Translation
+                            </h3>
+                            <p style="color: var(--text-muted); font-size: 0.95rem;">
+                                Speak in <strong>any of the 22 scheduled languages</strong> — source is auto-detected
+                            </p>
+                        </div>
+
+                        <!-- Top Row: Selectors -->
+                        <div style="display: flex; gap: 24px; margin-bottom: 32px;">
+                            <div style="flex: 1;">
+                                <label
+                                    style="display: block; font-size: 0.9rem; color: var(--text-muted); margin-bottom: 8px;">From</label>
+                                <div style="position: relative;">
+                                    <select id="audio-source-language-select"
+                                        style="width: 100%; background: var(--card-bg); border: 1px solid var(--border-color); color: var(--text-dark); padding: 12px 16px; border-radius: 8px; appearance: none; outline: none; cursor: default;"
+                                        disabled>
+                                        <option value="auto" selected>Auto Detect (Speech)</option>
+                                    </select>
+                                    <i class="ph ph-lock-key"
+                                        style="position: absolute; right: 16px; top: 14px; color: var(--text-muted);"></i>
+                                </div>
+                            </div>
+                            <div style="flex: 1;">
+                                <label
+                                    style="display: block; font-size: 0.9rem; color: var(--text-muted); margin-bottom: 8px;">To</label>
+                                <div style="position: relative;">
+                                    <select id="audio-target-language-select" class="lang-select"
+                                        style="width: 100%; background: var(--card-bg); border: 1px solid var(--border-color); color: var(--text-dark); padding: 12px 16px; border-radius: 8px; appearance: none; outline: none; cursor: pointer;">
+                                        <option value="auto">Auto Detect</option>
+                                        <option value="assamese">Assamese (অসমীয়া)</option>
+                                        <option value="bengali">Bengali (বাংলা)</option>
+                                        <option value="bodo">Bodo (बड़ो)</option>
+                                        <option value="dogri">Dogri (डोगरी)</option>
+                                        <option value="english">English</option>
+                                        <option value="gujarati">Gujarati (ગુજરાતી)</option>
+                                        <option value="hindi" selected>Hindi (हिन्दी)</option>
+                                        <option value="kannada">Kannada (ಕನ್ನಡ)</option>
+                                        <option value="kashmiri">Kashmiri (कॉशुर)</option>
+                                        <option value="konkani">Konkani (कोंकणी)</option>
+                                        <option value="maithili">Maithili (मैथिली)</option>
+                                        <option value="malayalam">Malayalam (മലയാളം)</option>
+                                        <option value="manipuri">Manipuri (ꯃꯤꯇꯩꯂꯣꯟ)</option>
+                                        <option value="marathi">Marathi (मराठी)</option>
+                                        <option value="nepali">Nepali (नेपाली)</option>
+                                        <option value="odia">Odia (ଓଡ଼ିଆ)</option>
+                                        <option value="punjabi">Punjabi (ਪੰਜਾਬੀ)</option>
+                                        <option value="sanskrit">Sanskrit (संस्कृतम्)</option>
+                                        <option value="santali">Santali (ᱥᱟᱱᱛᱟᱲᱤ)</option>
+                                        <option value="sindhi">Sindhi (سنڌي)</option>
+                                        <option value="tamil">Tamil (தமிழ்)</option>
+                                        <option value="telugu">Telugu (తెలుగు)</option>
+                                        <option value="urdu">Urdu (اردو)</option>
+                                    </select>
+                                    <i class="ph ph-caret-down"
+                                        style="position: absolute; right: 16px; top: 14px; color: var(--text-muted); pointer-events: none;"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Microphone UI -->
+                        <div id="voice-mic-area"
+                            style="display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 24px;">
+                            <!-- Mic circle button -->
+                            <div id="record-btn" class="mic-circle-btn"
+                                style="width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-blue), #5B4FD5); display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; box-shadow: 0 8px 30px rgba(78, 100, 219, 0.4); transition: transform 0.2s, box-shadow 0.2s;"
+                                onmouseover="this.style.transform='scale(1.07)'; this.style.boxShadow='0 12px 40px rgba(78,100,219,0.55)'"
+                                onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 8px 30px rgba(78,100,219,0.4)'"
+                                title="Click to start recording">
+                                <i class="ph-fill ph-microphone" style="font-size: 2.2rem; color: white;"></i>
+                                <div id="mic-pulse"
+                                    style="display:none; position:absolute; width:100%; height:100%; border-radius:50%; border: 3px solid rgba(78,100,219,0.6); animation: voicePulse 1.4s ease-out infinite;">
+                                </div>
+                            </div>
+
+                            <!-- Waveform visualizer bars -->
+                            <div id="waveform-bars"
+                                style="display: none; align-items: flex-end; gap: 4px; height: 40px; margin-top: 20px;">
+                                <div class="wave-bar"
+                                    style="width:5px; background:var(--primary-blue); border-radius:3px; animation: waveAnim 0.8s ease-in-out infinite alternate; animation-delay:0s;">
+                                </div>
+                                <div class="wave-bar"
+                                    style="width:5px; background:var(--primary-blue); border-radius:3px; animation: waveAnim 0.8s ease-in-out infinite alternate; animation-delay:0.1s;">
+                                </div>
+                                <div class="wave-bar"
+                                    style="width:5px; background:var(--primary-blue); border-radius:3px; animation: waveAnim 0.8s ease-in-out infinite alternate; animation-delay:0.2s;">
+                                </div>
+                                <div class="wave-bar"
+                                    style="width:5px; background:var(--primary-blue); border-radius:3px; animation: waveAnim 0.8s ease-in-out infinite alternate; animation-delay:0.3s;">
+                                </div>
+                                <div class="wave-bar"
+                                    style="width:5px; background:var(--primary-blue); border-radius:3px; animation: waveAnim 0.8s ease-in-out infinite alternate; animation-delay:0.4s;">
+                                </div>
+                                <div class="wave-bar"
+                                    style="width:5px; background:var(--primary-blue); border-radius:3px; animation: waveAnim 0.8s ease-in-out infinite alternate; animation-delay:0.3s;">
+                                </div>
+                                <div class="wave-bar"
+                                    style="width:5px; background:var(--primary-blue); border-radius:3px; animation: waveAnim 0.8s ease-in-out infinite alternate; animation-delay:0.2s;">
+                                </div>
+                                <div class="wave-bar"
+                                    style="width:5px; background:var(--primary-blue); border-radius:3px; animation: waveAnim 0.8s ease-in-out infinite alternate; animation-delay:0.1s;">
+                                </div>
+                                <div class="wave-bar"
+                                    style="width:5px; background:var(--primary-blue); border-radius:3px; animation: waveAnim 0.8s ease-in-out infinite alternate; animation-delay:0s;">
+                                </div>
+                            </div>
+
+                            <!-- Status text under mic -->
+                            <div id="voice-status-text"
+                                style="font-size: 0.95rem; color: var(--text-muted); text-align: center; margin-top: 16px;">
+                                Click the microphone to start recording
+                            </div>
+
+                            <!-- Stop button (hidden initially) -->
+                            <button id="stop-record-btn" class="btn-sketch"
+                                style="display: none; background: #e53e3e; padding: 10px 30px; border-radius: 30px; gap: 8px; align-items: center; margin-top: 16px;">
+                                <i class="ph-fill ph-stop-circle"></i> Stop Recording
+                            </button>
+                        </div>
+
+                        <!-- OR divider -->
+                        <div style="display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 24px;">
+                            <div style="flex: 1; height: 1px; background: var(--border-color);"></div>
+                            <span style="color: var(--text-muted); font-size: 0.85rem; font-weight: 600;">OR</span>
+                            <div style="flex: 1; height: 1px; background: var(--border-color);"></div>
+                        </div>
+
+                        <!-- Drag & Drop Zone -->
+                        <form id="audio-upload-form" style="margin-bottom: 0;">
+                            <label class="file-upload-lbl" for="audio-file-input"
+                                style="display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px dashed var(--border-color); border-radius: 12px; padding: 40px 20px; background: var(--bg-light); cursor: pointer; transition: all 0.2s;"
+                                onmouseover="this.style.borderColor='var(--primary-blue)'"
+                                onmouseout="this.style.borderColor='var(--border-color)'">
+                                <i class="ph ph-waveform"
+                                    style="font-size: 2.5rem; color: var(--text-dark); margin-bottom: 16px;"></i>
+                                <div
+                                    style="font-size: 1.1rem; font-weight: 600; color: var(--text-dark); margin-bottom: 8px;">
+                                    Click or Drag Audio Here</div>
+                                <div style="font-size: 0.9rem; color: var(--text-muted);">WAV, MP3, or OGG file up to
+                                    25MB</div>
+                                <small id="audio-filename-display"
+                                    style="color: var(--primary-blue); margin-top: 10px; display: none; font-weight: normal;"></small>
+                            </label>
+                            <input type="file" id="audio-file-input" accept=".wav,.mp3,.ogg,.webm,.m4a"
+                                style="display: none;">
+                        </form>
+                    </div>
+
+                    <!-- Processing spinner -->
+                    <div id="voice-processing"
+                        style="display: none; text-align: center; padding: 20px; color: var(--primary-blue);">
+                        <i class="fas fa-circle-notch fa-spin" style="font-size: 2rem;"></i>
+                        <p style="margin-top: 10px; font-weight: 500;">Processing with Saaras AI — detecting
+                            language &amp;
+                            translating…</p>
+                    </div>
+
+                    <!-- Results Panel -->
+                    <div id="audio-results-container"
+                        style="display: none; margin-top: 10px; border-top: 2px dashed var(--border-color); padding-top: 24px;">
+
+                        <!-- Detected Language Badge -->
+                        <div
+                            style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding: 12px 18px; background: rgba(78, 100, 219, 0.07); border: 1px solid rgba(78,100,219,0.25); border-radius: var(--radius-md);">
+                            <i class="fas fa-search" style="color: var(--primary-blue);"></i>
+                            <span style="font-size: 0.9rem; color: var(--text-muted);">Auto-detected source
+                                language:</span>
+                            <span id="detected-lang-badge"
+                                style="font-weight: 700; font-size: 1rem; color: var(--primary-blue); padding: 3px 12px; background: rgba(78,100,219,0.12); border-radius: 20px;">—</span>
+                        </div>
+
+                        <!-- Side-by-side panels -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                            <!-- Original Transcript -->
+                            <div
+                                style="background: var(--bg-light); border: var(--border-width) solid var(--border-color); border-radius: var(--radius-md); padding: 15px;">
+                                <div
+                                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                    <strong
+                                        style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted);">
+                                        <i class="fas fa-wave-square" style="color: var(--primary-blue);"></i>
+                                        Original
+                                        Transcript
+                                    </strong>
+                                    <button class="copy-btn" data-target="audio-original-text">Copy</button>
+                                </div>
+                                <div id="audio-original-text" class="selectable-text"
+                                    style="font-size: 0.95rem; line-height: 1.6; min-height: 80px;"></div>
+                            </div>
+
+                            <!-- Translated Text -->
+                            <div
+                                style="background: var(--bg-light); border: var(--border-width) solid rgba(78,100,219,0.3); border-radius: var(--radius-md); padding: 15px;">
+                                <div
+                                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                    <strong
+                                        style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted);">
+                                        <i class="fas fa-language" style="color: var(--primary-blue);"></i>
+                                        Translated Text
+                                    </strong>
+                                    <button class="copy-btn" data-target="audio-translated-text">Copy</button>
+                                </div>
+                                <div id="audio-translated-text" class="selectable-text"
+                                    style="font-size: 0.95rem; line-height: 1.6; min-height: 80px;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Action buttons -->
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                            <button id="audio-to-doc-btn" class="btn-sketch"
+                                style="background: var(--primary-blue); flex: 1; min-width: 160px;">
+                                <i class="fas fa-file-word"></i> Save as Document
+                            </button>
+                            <button id="voice-translate-again-btn" class="btn-sketch"
+                                style="background: var(--bg-light); color: var(--text-dark); border: var(--border-width) solid var(--border-color); flex: 1; min-width: 160px;"
+                                onmouseover="this.style.borderColor='var(--primary-blue)'"
+                                onmouseout="this.style.borderColor='var(--border-color)'">
+                                <i class="fas fa-redo"></i> Translate Again
+                            </button>
+                        </div>
+                    </div>
+
+            </div>
             </section>
 
-            <!-- History Tab -->
+
+
+            <!-- HISTORY TAB -->
             <section id="tab-history" class="tab-content">
-                <h2>Translation History</h2>
-                <div class="history-controls">
-                    <button id="clear-history-btn" class="btn btn-secondary">Clear History</button>
-                </div>
-                <div id="history-list" class="history-list">
-                    <p class="empty-history">No translation history yet. Start translating to see your history here.</p>
+                <div class="grid-card" style="max-width: 800px; margin: 0 auto; height: 60vh; overflow-y: auto;">
+                    <div
+                        style="display:flex; justify-content:space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 20px;">
+                        <h3>Translation History</h3>
+                        <button id="clear-history-btn" class="btn-sketch"
+                            style="background: var(--danger-color); padding: 5px 15px; font-size: 1.1rem;">Clear
+                            History</button>
+                    </div>
+                    <div id="history-list"></div>
                 </div>
             </section>
 
-            <!-- NEW: Settings Tab Content -->
+            <!-- SETTINGS TAB -->
             <section id="tab-settings" class="tab-content">
-                <h2>Application Settings</h2>
-                
-                <!-- Appearance Card -->
-                <div class="settings-card">
-                    <h3><i class="fas fa-palette"></i> Appearance</h3>
-                    <div class="setting-item">
-                        <div class="setting-label">
-                            <label for="theme-toggle">Dark Mode</label>
-                            <p>Toggle between light and dark themes.</p>
-                        </div>
-                        <div class="setting-control">
-                            <label class="switch">
-                                <input type="checkbox" id="theme-toggle">
-                                <span class="slider round"></span>
-                            </label>
-                        </div>
-                    </div>
-                </div>
+                <div class="grid-card" style="max-width: 600px; margin: 0 auto;">
+                    <h3>Settings</h3>
 
-                <!-- Behavior Card -->
-                <div class="settings-card">
-                    <h3><i class="fas fa-bullhorn"></i> Notifications & Behavior</h3>
-                    <div class="setting-item">
-                        <div class="setting-label">
-                            <label for="accuracy-toggle">Show Accuracy Warnings</label>
-                            <p>Show a warning when translating complex languages.</p>
+                    <div class="sketch-toggle">
+                        <div>
+                            <span style="font-weight:bold; display:block;">Dark Mode</span>
+                            <small style="opacity:0.8;">Toggle dark and light themes</small>
                         </div>
-                        <div class="setting-control">
-                            <label class="switch">
-                                <input type="checkbox" id="accuracy-toggle">
-                                <span class="slider round"></span>
-                            </label>
-                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="theme-toggle">
+                            <span class="slider round"></span>
+                        </label>
                     </div>
-                    <!-- Placeholder for more settings -->
-                    <div class="setting-item">
-                        <div class="setting-label">
-                            <label for="toast-toggle">Show Success Notifications</label>
-                            <p>Show a pop-up toast on successful actions (e.g., "Copied!").</p>
-                        </div>
-                        <div class="setting-control">
-                            <label class="switch">
-                                <input type="checkbox" id="toast-toggle" checked disabled>
-                                <span class="slider round"></span>
-                            </label>
-                        </div>
-                    </div>
-                </div>
 
-                <!-- About Card -->
-                <div class="settings-card">
-                    <h3><i class="fas fa-info-circle"></i> About</h3>
-                    <div class="app-info">
-                        <p><strong>Universal Document Translator</strong></p>
-                        <p>Version: 1.0.0 (Beta)</p>
-                        <p>Powered by Blank D Coders.</p>
+                    <hr style="border: 1px dashed var(--border-color); margin: 15px 0;">
+
+                    <div class="sketch-toggle">
+                        <div>
+                            <span style="font-weight:bold; display:block;">Show Accuracy Warnings</span>
+                            <small style="opacity:0.8;">Show notice for complex languages</small>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="accuracy-toggle" checked>
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+
+                    <hr style="border: 1px dashed var(--border-color); margin: 15px 0;">
+
+                    <div class="app-info"
+                        style="text-align:center; padding: 20px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: rgba(0,0,0,0.02);">
+                        <p><strong>BhashaSetu Universal Translator</strong></p>
+                        <p>Redesigned with Sketchy UI Layout & Dynamic Functionality</p>
                     </div>
                 </div>
             </section>
+
+            <!-- FAVORITES TAB -->
+            <section id="tab-favorites" class="tab-content"
+                style="max-width: 800px; margin: 0 auto; padding-top: 20px;">
+                <h2 style="font-size: 1.8rem; margin-bottom: 20px; font-weight: 500; color: var(--text-dark);">Favorites
+                </h2>
+                <p style="color: var(--text-muted); margin-bottom: 30px;">Your saved and starred translations perfectly
+                    recorded.</p>
+                <div class="history-list" id="favorites-list">
+                    <!-- Items inject dynamically -->
+                </div>
+                <button class="btn-sketch" id="clear-favorites-btn"
+                    style="margin-top:20px; color:var(--danger-color); border-color:var(--danger-color);"><i
+                        class="ph ph-trash"></i> Clear Favorites</button>
+            </section>
+
         </main>
-    </div>
 
-    <!-- Development Mode Popup -->
-    <div id="dev-mode-overlay">
-        <div id="dev-mode-popup" role="dialog" aria-modal="true" aria-labelledby="dev-mode-title">
-            <div class="dev-mode-header">
-                <div class="dev-mode-icon">⚠️</div>
-                <h2 id="dev-mode-title" class="dev-mode-title">Development Mode</h2>
-            </div>
-            <div class="dev-mode-body">
-                <p>Welcome! This application is currently in <strong>active development.</strong></p>
-                <p>Features may change, and you might encounter bugs. Your patience is appreciated!</p>
-            </div>
-            <div class="dev-mode-actions">
-                <button id="dev-mode-close-btn" class="btn">Got it!</button>
-            </div>
-        </div>
-    </div>
+        <!-- Development Mode Popup removed to avoid clutter, using Toast and Modal explicitly -->
+    </div> <!-- End content-area -->
+    </main> <!-- End main-content -->
+    </div> <!-- End app-layout -->
 
+    <!-- ORIGINAL JAVASCRIPT BLOCK BELOW -->
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // --- Development Mode Popup Logic ---
-            const devOverlay = document.getElementById('dev-mode-overlay');
-            const devCloseBtn = document.getElementById('dev-mode-close-btn');
+        document.addEventListener('DOMContentLoaded', function () {
 
-            if (devOverlay && devCloseBtn) {
-                // Show the popup only if it hasn't been dismissed this session
-                if (sessionStorage.getItem('devModeDismissed') !== 'true') {
-                    devOverlay.classList.add('active');
-                }
-
-                // Add close event
-                devCloseBtn.addEventListener('click', () => {
-                    devOverlay.classList.remove('active');
-                    // Remember dismissal for this session
-                    sessionStorage.setItem('devModeDismissed', 'true');
+            // --- File Input Name Display Logic ---
+            const docFileInput = document.getElementById('doc-file-input');
+            const docFileNameDisplay = document.getElementById('doc-file-name-display');
+            if (docFileInput) {
+                docFileInput.addEventListener('change', function () {
+                    docFileNameDisplay.textContent = this.files.length ? this.files[0].name : '';
                 });
             }
-            
-            // --- NEW: Settings Logic ---
+
+            const ocrFileInput = document.getElementById('ocr-file-input');
+            const ocrFileNameDisplay = document.getElementById('ocr-file-name-display');
+            if (ocrFileInput) {
+                ocrFileInput.addEventListener('change', function () {
+                    ocrFileNameDisplay.textContent = this.files.length ? this.files[0].name : '';
+                });
+            }
+
+            // --- Settings Logic ---
             const themeToggle = document.getElementById('theme-toggle');
             const accuracyToggle = document.getElementById('accuracy-toggle');
             const bodyEl = document.body;
 
             // 1. Theme Toggle Logic
             if (themeToggle) {
-                // On load, check saved theme
                 const savedTheme = localStorage.getItem('theme') || 'light';
                 bodyEl.setAttribute('data-theme', savedTheme);
                 if (savedTheme === 'dark') {
                     themeToggle.checked = true;
                 }
 
-                // Add listener
                 themeToggle.addEventListener('change', () => {
                     if (themeToggle.checked) {
                         bodyEl.setAttribute('data-theme', 'dark');
@@ -371,19 +1011,14 @@
 
             // 2. Accuracy Warning Toggle Logic
             if (accuracyToggle) {
-                // On load, check saved preference
-                // Note: Logic is inverted. 'suppress' == true means toggle is OFF
                 const isAccuracyWarningSuppressed = localStorage.getItem('suppressAccuracyModal') === 'true';
-                accuracyToggle.checked = !isAccuracyWarningSuppressed; // Set checked if *not* suppressed
+                accuracyToggle.checked = !isAccuracyWarningSuppressed;
 
-                // Add listener
                 accuracyToggle.addEventListener('change', () => {
                     if (accuracyToggle.checked) {
-                        // "Show warnings" is ON, so we set 'suppress' to 'false'
                         localStorage.setItem('suppressAccuracyModal', 'false');
                         showToast('Accuracy warnings will now be shown for complex languages.', 'info');
                     } else {
-                        // "Show warnings" is OFF, so we set 'suppress' to 'true'
                         localStorage.setItem('suppressAccuracyModal', 'true');
                         showToast('Accuracy warnings will no longer be shown.', 'info');
                     }
@@ -397,20 +1032,20 @@
             accuracyModalOverlay.innerHTML = `
                 <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
                     <div class="modal-header">
-                        <div style="font-size:1.6rem;color:var(--primary-color);">⚠️</div>
+                        <div style="font-size:2rem;color:var(--warning-color);">⚠️</div>
                         <div>
                             <div id="modal-title" class="modal-title">Translation Accuracy Notice</div>
-                            <div style="font-size:0.85rem;color:var(--text-light);">Machine translation advisory</div>
+                            <div style="font-size:1rem;color:var(--text-dark); opacity:0.8;">Machine translation advisory</div>
                         </div>
                     </div>
                     <div class="modal-body" id="modal-body">
-                        Machine translation may not be completely accurate for some languages, scripts, or domain-specific content. Please review translated results carefully before use.
+                        Machine translation may not be completely accurate. Please review translated results carefully before use.
                     </div>
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-                        <label class="modal-checkbox"><input type="checkbox" id="modal-dont-show"> Don't show this again</label>
+                        <label style="cursor:pointer; font-size:1.1rem;"><input type="checkbox" id="modal-dont-show" style="margin-right:5px; transform: scale(1.2);"> Don't show this again</label>
                         <div class="modal-actions">
-                            <button id="modal-learn-more" class="btn-secondary small">Learn more</button>
-                            <button id="modal-continue-btn" class="btn">Continue</button>
+                            <button id="modal-learn-more" class="btn-sketch" style="background:#BDC3C7; color:black;">Learn more</button>
+                            <button id="modal-continue-btn" class="btn-sketch">Continue</button>
                         </div>
                     </div>
                 </div>
@@ -421,12 +1056,10 @@
             const modalContinueBtn = document.getElementById('modal-continue-btn');
             const modalLearnMoreBtn = document.getElementById('modal-learn-more');
 
-            // List of languages where users should be explicitly warned (value attributes)
-            const limitedLanguages = ['hindi','bengali','marathi','tamil','telugu','arabic','japanese','russian'];
+            const limitedLanguages = ['hindi', 'bengali', 'marathi', 'tamil', 'telugu', 'arabic', 'japanese', 'russian'];
 
             function showAccuracyModal(langDisplayName) {
                 return new Promise((resolve) => {
-                    // Check the setting from localStorage
                     const suppressed = localStorage.getItem('suppressAccuracyModal') === 'true';
                     if (suppressed) return resolve();
 
@@ -443,17 +1076,13 @@
                     function onContinue() {
                         if (modalDontShow && modalDontShow.checked) {
                             localStorage.setItem('suppressAccuracyModal', 'true');
-                            // Also update the settings toggle if it exists
-                            if (accuracyToggle) {
-                                accuracyToggle.checked = false;
-                            }
+                            if (accuracyToggle) accuracyToggle.checked = false;
                         }
                         cleanup();
                         resolve();
                     }
 
                     function onLearnMore() {
-                        // Open a lightweight docs page or external resource. For now, open a new tab to a placeholder.
                         window.open('https://en.wikipedia.org/wiki/Machine_translation', '_blank');
                     }
 
@@ -461,6 +1090,7 @@
                     modalLearnMoreBtn.addEventListener('click', onLearnMore);
                 });
             }
+
             // --- Toast / Error handling helpers ---
             function ensureToastContainer() {
                 let container = document.querySelector('.toast-container');
@@ -479,7 +1109,6 @@
                     t.className = `toast ${type}`;
                     t.textContent = message;
                     container.appendChild(t);
-                    // allow CSS to animate in
                     requestAnimationFrame(() => t.classList.add('show'));
                     if (timeout > 0) {
                         setTimeout(() => {
@@ -489,32 +1118,29 @@
                     }
                     return t;
                 } catch (e) {
-                    // swallow - best effort only
                     console.error('showToast failed', e);
                 }
             }
 
-            // Show uncaught JS errors as an on-page toast so developers can see them in the UI
             window.addEventListener('error', function (event) {
                 try {
                     const msg = event && event.message ? event.message : 'Unknown JS error';
                     showToast(`JS Error: ${msg}`, 'error', 0);
                     console.error('Uncaught error:', event.error || event.message, event.error ? event.error.stack : '');
                 } catch (e) {
-                    console.error('error handler failed', e);
+                    // console.error('error handler failed', e);
                 }
             });
+
+            // --- Sidebar Navigation Switching Logic (adapted for top tabs) ---
             const navItems = document.querySelectorAll('.nav-item');
             const tabContents = document.querySelectorAll('.tab-content');
 
-            // --- Sidebar Navigation Switching Logic ---
             navItems.forEach(navItem => {
                 navItem.addEventListener('click', () => {
-                    // Remove active class from all nav items and content
                     navItems.forEach(item => item.classList.remove('active'));
                     tabContents.forEach(item => item.classList.remove('active'));
 
-                    // Add active class to clicked nav item and corresponding content
                     navItem.classList.add('active');
                     const activeTab = document.getElementById(navItem.dataset.tab);
                     if (activeTab) {
@@ -523,141 +1149,351 @@
                 });
             });
 
+            // --- Core Elements mapped from old UI ---
             const docUploadForm = document.getElementById('doc-upload-form');
-            const docFileInput = document.getElementById('doc-file-input');
             const docTaskList = document.getElementById('doc-task-list');
-
             const ocrUploadForm = document.getElementById('ocr-upload-form');
-            const ocrFileInput = document.getElementById('ocr-file-input');
             const ocrTaskList = document.getElementById('ocr-task-list');
-            
             const ocrResultsContainer = document.getElementById('ocr-results-container');
-            // Prefer the selectable output elements; fall back if older IDs are present
-            const originalTextOutput = document.getElementById('original-text-output-selectable') || document.getElementById('original-text-output');
-            const translatedTextOutput = document.getElementById('translated-text-output-selectable') || document.getElementById('translated-text-output');
+            const originalTextOutputSelectable = document.getElementById('original-text-output-selectable');
+            const translatedTextOutputSelectable = document.getElementById('translated-text-output-selectable');
             const ocrDownloadLink = document.getElementById('ocr-download-link');
 
-            // Language selectors for each tab
             const textLanguageSelect = document.getElementById('target-language-select');
             const docLanguageSelect = document.getElementById('doc-target-language-select');
             const imageLanguageSelect = document.getElementById('image-target-language-select');
 
-            // When user selects a language with known limitations, show the advisory (non-blocking)
             [textLanguageSelect, docLanguageSelect, imageLanguageSelect].forEach(sel => {
-                if (sel) { // Check if element exists
-                    sel.addEventListener('change', function() {
+                if (sel) {
+                    sel.addEventListener('change', function () {
                         try {
                             const val = sel.value;
                             if (limitedLanguages.includes(val)) {
-                                // show but don't block the user's flow
                                 showAccuracyModal(sel.options[sel.selectedIndex].text || val);
                             }
-                        } catch (e) {
-                            // ignore
-                        }
+                        } catch (e) { }
                     });
                 }
             });
 
-            // Text Translation Elements
             const textInput = document.getElementById('text-input');
             const translateTextBtn = document.getElementById('translate-text-btn');
-            const textTranslationResult = document.getElementById('text-translation-result');
-            const textTranslationOutput = document.getElementById('text-translation-output');
+            const textTranslationResult = document.getElementById('text-translation-result'); // Hidden but used by logic
+            const textTranslationOutput = document.getElementById('text-translation-output'); // Textarea output
 
-            // Document Download Section Elements
             const docDownloadSection = document.getElementById('doc-download-section');
             const docDownloadBtn = document.getElementById('doc-download-btn');
             const docOriginalFilename = document.getElementById('doc-original-filename');
             const docTargetLanguage = document.getElementById('doc-target-language');
 
-            // OCR-specific elements
             const imagePreviewContainer = document.getElementById('image-preview-container');
             const imagePreview = document.getElementById('image-preview');
             const scanningOverlay = document.getElementById('scanning-overlay');
             const cancelOcrBtn = document.getElementById('cancel-ocr-btn');
             const ocrSubmitBtn = document.getElementById('ocr-submit-btn');
-            const originalTextOutputSelectable = document.getElementById('original-text-output-selectable');
-            const translatedTextOutputSelectable = document.getElementById('translated-text-output-selectable');
-            
+
             let currentOcrTaskId = null;
 
-            // History Elements
             const historyList = document.getElementById('history-list');
             const clearHistoryBtn = document.getElementById('clear-history-btn');
 
-            // Load history from localStorage (guarded so UI init doesn't break)
-            try { 
-                if (historyList) { // Check if history list exists
-                    loadHistory(); 
+            try {
+                if (historyList) loadHistory();
+            } catch (e) { console.error('loadHistory failed', e); showToast('UI initialization error', 'error', 0); }
+
+            // --- Voice Translation Logic (Premium UI) ---
+            const recordBtn = document.getElementById('record-btn');
+            const stopRecordBtn = document.getElementById('stop-record-btn');
+            const audioResultsContainer = document.getElementById('audio-results-container');
+            const audioOriginalText = document.getElementById('audio-original-text');
+            const audioTranslatedText = document.getElementById('audio-translated-text');
+            const audioTargetLanguageSelect = document.getElementById('audio-target-language-select');
+            const detectedLangBadge = document.getElementById('detected-lang-badge');
+            const voiceStatusText = document.getElementById('voice-status-text');
+            const waveformBars = document.getElementById('waveform-bars');
+            const micPulse = document.getElementById('mic-pulse');
+            const voiceProcessing = document.getElementById('voice-processing');
+            const audioFileInput = document.getElementById('audio-file-input');
+            const audioFilenameDisplay = document.getElementById('audio-filename-display');
+            const voiceTranslateAgainBtn = document.getElementById('voice-translate-again-btn');
+
+            let mediaRecorder;
+            let audioChunks = [];
+
+            let voiceIsProcessing = false;
+
+            function setVoiceState(state) {
+                // states: idle | recording | processing | results
+                if (state === 'idle') {
+                    recordBtn.style.display = 'flex';
+                    recordBtn.style.pointerEvents = 'auto';
+                    recordBtn.style.opacity = '1';
+                    stopRecordBtn.style.display = 'none';
+                    if (micPulse) micPulse.style.display = 'none';
+                    if (waveformBars) waveformBars.style.display = 'none';
+                    if (voiceStatusText) { voiceStatusText.textContent = 'Click the microphone to start recording'; voiceStatusText.style.color = 'var(--text-muted)'; }
+                    if (voiceProcessing) voiceProcessing.style.display = 'none';
+                    if (audioResultsContainer) audioResultsContainer.style.display = 'none';
+                    voiceIsProcessing = false;
+                } else if (state === 'recording') {
+                    stopRecordBtn.style.display = 'flex';
+                    recordBtn.style.display = 'none';
+                    if (micPulse) micPulse.style.display = 'block';
+                    if (waveformBars) waveformBars.style.display = 'flex';
+                    if (voiceStatusText) { voiceStatusText.textContent = '🔴 Recording… speak now'; voiceStatusText.style.color = '#e53e3e'; }
+                    if (audioResultsContainer) audioResultsContainer.style.display = 'none';
+                    voiceIsProcessing = false;
+                } else if (state === 'processing') {
+                    stopRecordBtn.style.display = 'none';
+                    recordBtn.style.display = 'flex';
+                    recordBtn.style.pointerEvents = 'none';
+                    recordBtn.style.opacity = '0.6';
+                    if (micPulse) micPulse.style.display = 'none';
+                    if (waveformBars) waveformBars.style.display = 'none';
+                    if (voiceStatusText) { voiceStatusText.textContent = 'AI is processing your audio…'; voiceStatusText.style.color = 'var(--primary-blue)'; }
+                    if (voiceProcessing) voiceProcessing.style.display = 'block';
+                    if (audioResultsContainer) audioResultsContainer.style.display = 'none';
+                    voiceIsProcessing = true;
+                } else if (state === 'results') {
+                    recordBtn.style.display = 'flex';
+                    recordBtn.style.pointerEvents = 'auto';
+                    recordBtn.style.opacity = '1';
+                    stopRecordBtn.style.display = 'none';
+                    if (micPulse) micPulse.style.display = 'none';
+                    if (waveformBars) waveformBars.style.display = 'none';
+                    if (voiceStatusText) { voiceStatusText.textContent = 'Translation complete ✓'; voiceStatusText.style.color = '#10b981'; }
+                    if (voiceProcessing) voiceProcessing.style.display = 'none';
+                    if (audioResultsContainer) audioResultsContainer.style.display = 'block';
+                    voiceIsProcessing = false;
                 }
-            } catch (e) { console.error('loadHistory failed', e); showToast('UI initialization error: ' + (e && e.message ? e.message : e), 'error', 0); }
+            }
+
+            async function submitAudioForTranslation(audioBlob, filename) {
+                setVoiceState('processing');
+                const targetLang = audioTargetLanguageSelect ? audioTargetLanguageSelect.value : 'hindi';
+                const formData = new FormData();
+                formData.append('audio', audioBlob, filename || 'recording.wav');
+                formData.append('target_lang', targetLang);
+
+                try {
+                    const response = await fetch('/upload_audio', { method: 'POST', body: formData });
+                    const data = await response.json();
+                    if (!response.ok) throw new Error(data.error || 'Audio processing failed');
+
+                    // Show detected language badge
+                    if (detectedLangBadge) {
+                        const detected = data.detected_language || data.detected_language_code || 'Unknown';
+                        detectedLangBadge.textContent = detected || '—';
+                    }
+                    if (audioOriginalText) audioOriginalText.textContent = data.transcript || 'No transcript available';
+                    if (audioTranslatedText) audioTranslatedText.textContent = data.translated_text || 'Translation unavailable';
+
+                    setVoiceState('results');
+                    addToHistory({
+                        type: 'audio',
+                        language: targetLang,
+                        original: (data.transcript || '').substring(0, 60),
+                        translated: (data.translated_text || '').substring(0, 60),
+                        timestamp: new Date().toISOString()
+                    });
+                    showToast(`Voice translated! Detected: ${data.detected_language || 'Unknown'}`, 'success');
+                } catch (err) {
+                    showToast(err.message, 'error');
+                    setVoiceState('idle');
+                }
+            }
+
+            if (recordBtn) {
+                setVoiceState('idle');
+
+                recordBtn.addEventListener('click', async () => {
+                    if (voiceIsProcessing) return;  // Guard against double-clicks during processing
+                    try {
+                        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                        const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/wav';
+                        mediaRecorder = new MediaRecorder(stream, { mimeType });
+
+                        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+
+                        mediaRecorder.onstop = async () => {
+                            stream.getTracks().forEach(t => t.stop());
+                            const ext = mimeType.includes('webm') ? 'webm' : 'wav';
+                            const audioBlob = new Blob(audioChunks, { type: mimeType });
+                            audioChunks = [];
+                            await submitAudioForTranslation(audioBlob, `recording.${ext}`);
+                        };
+
+                        audioChunks = [];
+                        mediaRecorder.start();
+                        setVoiceState('recording');
+                    } catch (err) {
+                        showToast('Error accessing microphone: ' + err.message, 'error');
+                    }
+                });
+
+                stopRecordBtn.addEventListener('click', () => {
+                    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                        mediaRecorder.stop();
+                    }
+                });
+
+                // File upload support
+                if (audioFileInput) {
+                    audioFileInput.addEventListener('change', async () => {
+                        const file = audioFileInput.files[0];
+                        if (!file) return;
+                        if (audioFilenameDisplay) {
+                            audioFilenameDisplay.textContent = `📁 ${file.name}`;
+                            audioFilenameDisplay.style.display = 'block';
+                        }
+                        await submitAudioForTranslation(file, file.name);
+                        audioFileInput.value = '';  // Reset
+                    });
+                }
+
+                // Translate Again button
+                if (voiceTranslateAgainBtn) {
+                    voiceTranslateAgainBtn.addEventListener('click', () => {
+                        if (audioFilenameDisplay) audioFilenameDisplay.style.display = 'none';
+                        setVoiceState('idle');
+                    });
+                }
+
+                // Audio → Document
+                const audioToDocBtn = document.getElementById('audio-to-doc-btn');
+                if (audioToDocBtn) {
+                    audioToDocBtn.addEventListener('click', async () => {
+                        const originalText = audioOriginalText ? audioOriginalText.textContent : '';
+                        const translatedText = audioTranslatedText ? audioTranslatedText.textContent : '';
+                        const targetLang = audioTargetLanguageSelect ? audioTargetLanguageSelect.value : 'hindi';
+
+                        if (!translatedText || translatedText === 'Translation unavailable') {
+                            showToast('No valid translation to export.', 'warning');
+                            return;
+                        }
+
+                        const origHtml = audioToDocBtn.innerHTML;
+                        audioToDocBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+                        audioToDocBtn.disabled = true;
+
+                        try {
+                            const res = await fetch('/generate_audio_doc', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ original_text: originalText, translated_text: translatedText, target_lang: targetLang })
+                            });
+                            const data = await res.json();
+                            if (!res.ok) throw new Error(data.error || 'Document generation failed');
+                            const a = document.createElement('a');
+                            a.href = data.download_url; a.download = data.filename;
+                            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                            showToast('Document generated!', 'success');
+                        } catch (err) {
+                            showToast(err.message, 'error');
+                        } finally {
+                            audioToDocBtn.innerHTML = origHtml;
+                            audioToDocBtn.disabled = false;
+                        }
+                    });
+                }
+            }
 
             // --- Text Translation Handler ---
             if (translateTextBtn) {
-                translateTextBtn.addEventListener('click', async function() {
+                translateTextBtn.addEventListener('click', async function () {
                     const text = textInput.value.trim();
                     if (!text) {
                         showToast('Please enter some text to translate.', 'warning');
                         return;
                     }
 
+                    const sourceLang = document.getElementById('source-language-select').value;
                     const targetLang = textLanguageSelect.value;
                     const targetLangLabel = textLanguageSelect.options[textLanguageSelect.selectedIndex].text || targetLang;
 
-                    // Show accuracy modal before starting translation (if not suppressed)
+                    const deepToggle = document.getElementById('deep-analysis-toggle');
+                    const enableDeepAnalysis = deepToggle ? deepToggle.checked : false;
+
                     await showAccuracyModal(targetLangLabel);
 
                     translateTextBtn.disabled = true;
                     translateTextBtn.textContent = 'Translating...';
+                    textTranslationOutput.value = '';
+
+                    const aiCard = document.getElementById('ai-context-card');
+                    if (aiCard) aiCard.style.display = 'none';
 
                     fetch('/translate_text', {
                         method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
+                        headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                             text: text,
-                            target_lang: targetLang
+                            source_lang: sourceLang,
+                            target_lang: targetLang,
+                            enable_deep_analysis: enableDeepAnalysis
                         })
                     })
-                    .then(response => {
-                        if (!response.ok) {
-                            throw new Error(`Server error: ${response.statusText}`);
-                        }
-                        return response.json();
-                    })
-                    .then(data => {
-                        if (data.error) {
-                            throw new Error(data.error);
-                        }
-                        textTranslationOutput.textContent = data.translated_text;
-                        textTranslationResult.style.display = 'block';
-                        
-                        // Add to history
-                        addToHistory({
-                            type: 'text',
-                            original: text.substring(0, 100) + (text.length > 100 ? '...' : ''),
-                            translated: data.translated_text.substring(0, 100) + (data.translated_text.length > 100 ? '...' : ''),
-                            language: targetLang,
-                            timestamp: new Date().toISOString()
+                        .then(response => {
+                            if (!response.ok) throw new Error(`Server error: ${response.statusText}`);
+                            return response.json();
+                        })
+                        .then(data => {
+                            if (data.error) throw new Error(data.error);
+                            textTranslationOutput.value = data.translated_text; // updated for textarea
+                            textTranslationResult.style.display = 'block';
+
+                            // NEW: Reactive Auto-Update of Source Language
+                            if (data.detected_source_lang) {
+                                const sourceSelect = document.getElementById('source-language-select');
+                                // Normalize for dropdown values which are usually lowercase
+                                const detectedLower = data.detected_source_lang.toLowerCase();
+                                if (sourceSelect.querySelector(`option[value="${detectedLower}"]`)) {
+                                    sourceSelect.value = detectedLower;
+                                }
+                            }
+
+                            if (data.deep_analysis && enableDeepAnalysis && aiCard) {
+                                document.getElementById('ai-transliteration').textContent = data.deep_analysis.transliteration || 'N/A';
+                                document.getElementById('ai-tone').textContent = data.deep_analysis.tone || 'N/A';
+                                document.getElementById('ai-context').textContent = data.deep_analysis.cultural_context || 'N/A';
+
+                                const altsList = document.getElementById('ai-alternatives');
+                                altsList.innerHTML = '';
+                                if (data.deep_analysis.alternatives && data.deep_analysis.alternatives.length > 0) {
+                                    data.deep_analysis.alternatives.forEach(alt => {
+                                        const li = document.createElement('li');
+                                        li.textContent = alt;
+                                        altsList.appendChild(li);
+                                    });
+                                } else {
+                                    altsList.innerHTML = '<li>No alternatives provided.</li>';
+                                }
+                                aiCard.style.display = 'block';
+                            }
+
+                            addToHistory({
+                                type: 'text',
+                                original: text.substring(0, 100) + (text.length > 100 ? '...' : ''),
+                                translated: data.translated_text.substring(0, 100) + (data.translated_text.length > 100 ? '...' : ''),
+                                language: targetLangLabel,
+                                timestamp: new Date().toISOString()
+                            });
+                        })
+                        .catch(error => {
+                            console.error('Error:', error);
+                            showToast(`Translation failed: ${error.message}`, 'error');
+                            textTranslationOutput.value = `Error: ${error.message}`;
+                        })
+                        .finally(() => {
+                            translateTextBtn.disabled = false;
+                            translateTextBtn.textContent = 'Translate >>';
                         });
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                        showToast(`Translation failed: ${error.message}`, 'error');
-                    })
-                    .finally(() => {
-                        translateTextBtn.disabled = false;
-                        translateTextBtn.textContent = 'Translate Text';
-                    });
                 });
             }
 
             // --- Clear History Handler ---
             if (clearHistoryBtn) {
-                clearHistoryBtn.addEventListener('click', function() {
-                    // For now, just a toast. Replace with a custom modal for confirmation.
+                clearHistoryBtn.addEventListener('click', function () {
                     if (confirm('Are you sure you want to clear all translation history? This cannot be undone.')) {
                         localStorage.removeItem('translationHistory');
                         loadHistory();
@@ -666,24 +1502,211 @@
                 });
             }
 
+            // --- Voice Input Handler ---
+            const micIcon = document.querySelector('.text-area-wrapper .ph-microphone');
+            const recognitionClass = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+            if (micIcon && recognitionClass) {
+                const recognition = new recognitionClass();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+
+                let isRecording = false;
+
+                recognition.onstart = () => {
+                    isRecording = true;
+                    micIcon.style.color = 'var(--danger-color)';
+                    micIcon.classList.remove('ph-microphone');
+                    micIcon.classList.add('ph-microphone-stage'); // Visual indicator
+                    showToast('Listening...', 'info');
+                };
+
+                recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    textInput.value += (textInput.value ? ' ' : '') + transcript;
+                    showToast('Speech captured!', 'success');
+                };
+
+                recognition.onerror = (event) => {
+                    console.error('Speech recognition error:', event.error);
+                    showToast(`Voice error: ${event.error}`, 'error');
+                };
+
+                recognition.onend = () => {
+                    isRecording = false;
+                    micIcon.style.color = 'var(--text-muted)';
+                    micIcon.classList.remove('ph-microphone-stage');
+                    micIcon.classList.add('ph-microphone');
+                };
+
+                micIcon.addEventListener('click', () => {
+                    if (isRecording) {
+                        recognition.stop();
+                    } else {
+                        // Dynamically set recognition language
+                        const sourceLangSelect = document.getElementById('source-language-select');
+                        const sourceLang = sourceLangSelect.value;
+
+                        const bcpMap = {
+                            'assamese': 'as-IN',
+                            'bengali': 'bn-IN',
+                            'bodo': 'brx-IN',
+                            'dogri': 'doi-IN',
+                            'english': 'en-US',
+                            'gujarati': 'gu-IN',
+                            'hindi': 'hi-IN',
+                            'kannada': 'kn-IN',
+                            'kashmiri': 'ks-IN',
+                            'konkani': 'kok-IN',
+                            'maithili': 'mai-IN',
+                            'malayalam': 'ml-IN',
+                            'manipuri': 'mni-IN',
+                            'marathi': 'mr-IN',
+                            'nepali': 'ne-NP',
+                            'odia': 'or-IN',
+                            'punjabi': 'pa-IN',
+                            'sanskrit': 'sa-IN',
+                            'santali': 'sat-IN',
+                            'sindhi': 'sd-IN',
+                            'tamil': 'ta-IN',
+                            'telugu': 'te-IN',
+                            'urdu': 'ur-IN'
+                        };
+
+                        if (sourceLang !== 'auto') {
+                            recognition.lang = bcpMap[sourceLang] || 'en-US';
+                        } else {
+                            // Default to English for Auto Detect to avoid forcing Hindi script
+                            recognition.lang = 'en-US';
+                        }
+
+                        // Debug log for checking active recognition language
+                        console.log(`🎤 Starting Voice Recognition with language: ${recognition.lang}`);
+                        recognition.start();
+                    }
+                });
+            } else if (micIcon) {
+                micIcon.style.display = 'none'; // Hide if browser doesn't support
+            }
+
+            // --- Swap Languages Handler ---
+            const swapLanguagesBtn = document.getElementById('swap-languages-btn');
+            if (swapLanguagesBtn) {
+                swapLanguagesBtn.addEventListener('click', function () {
+                    const sourceLang = document.getElementById('source-language-select');
+                    const targetLang = textLanguageSelect;
+
+                    // Removed blockage: Allowing swap even if source is Auto. 
+                    // If source is auto, it just swaps 'auto' to the target slot.
+
+                    // Swap logic
+                    const tempVal = sourceLang.value;
+                    sourceLang.value = targetLang.value;
+                    targetLang.value = tempVal;
+
+                    // Swap text to preserve content without deleting
+                    let pureOutput = textTranslationOutput.value;
+                    if (pureOutput) {
+                        pureOutput = pureOutput.replace(/\n\n\[.*?\]$/s, '').trim();
+                    }
+                    const tempText = textInput.value;
+                    textInput.value = pureOutput;
+                    textTranslationOutput.value = tempText;
+                });
+            }
+
+            // --- Add to Favorites Handler ---
+            const addToFavoritesBtn = document.getElementById('add-to-favorites-btn');
+            const favoritesList = document.getElementById('favorites-list');
+            const clearFavoritesBtn = document.getElementById('clear-favorites-btn');
+
+            if (addToFavoritesBtn) {
+                addToFavoritesBtn.addEventListener('click', function () {
+                    const outText = textTranslationOutput.value.trim();
+                    if (!outText) {
+                        showToast('Nothing to favorite yet.', 'warning');
+                        return;
+                    }
+                    try {
+                        let favs = JSON.parse(localStorage.getItem('savedFavorites') || '[]');
+                        favs.unshift({
+                            original: textInput.value.trim().substring(0, 150) + (textInput.value.length > 150 ? '...' : ''),
+                            translated: outText.substring(0, 150) + (outText.length > 150 ? '...' : ''),
+                            language: textLanguageSelect.options[textLanguageSelect.selectedIndex].text,
+                            timestamp: new Date().toISOString()
+                        });
+                        localStorage.setItem('savedFavorites', JSON.stringify(favs));
+                        loadFavorites();
+                        showToast('Saved to Favorites! ⭐', 'success');
+
+                        const starIcon = this.querySelector('i');
+                        if (starIcon) {
+                            starIcon.classList.remove('ph');
+                            starIcon.classList.add('ph-fill');
+                            starIcon.style.color = '#F59E0B';
+                        }
+                    } catch (e) {
+                        console.error(e);
+                        showToast('Could not save to Favorites.', 'error');
+                    }
+                });
+            }
+
+            if (clearFavoritesBtn) {
+                clearFavoritesBtn.addEventListener('click', function () {
+                    if (confirm('Are you sure you want to clear all favorites?')) {
+                        localStorage.removeItem('savedFavorites');
+                        loadFavorites();
+                        showToast('Favorites cleared.', 'info');
+                    }
+                });
+            }
+
+            function loadFavorites() {
+                if (!favoritesList) return;
+                try {
+                    const favs = JSON.parse(localStorage.getItem('savedFavorites') || '[]');
+                    if (favs.length === 0) {
+                        favoritesList.innerHTML = '<p style="opacity:0.7;">No favorites saved yet.</p>';
+                        return;
+                    }
+                    favoritesList.innerHTML = favs.map((entry) => {
+                        const date = new Date(entry.timestamp).toLocaleString();
+                        return `
+                            <div class="history-item" style="border-left: 4px solid #F59E0B;">
+                                <div class="history-header">
+                                    <span>⭐ Text Translation - ${entry.language}</span>
+                                    <span>${date}</span>
+                                </div>
+                                <div class="history-content">
+                                    <div class="history-text" style="margin-bottom:8px;"><strong>Input:</strong> ${entry.original}</div>
+                                    <div class="history-text" style="color:var(--text-dark);"><strong>Saved:</strong> ${entry.translated}</div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } catch (e) {
+                    favoritesList.innerHTML = '<p style="color:red;">Could not load favorites.</p>';
+                }
+            }
+
             // --- Document Upload Handler ---
             if (docUploadForm) {
-                docUploadForm.addEventListener('submit', async function(e) {
+                docUploadForm.addEventListener('submit', async function (e) {
                     e.preventDefault();
 
                     const file = docFileInput.files[0];
                     if (!file) {
                         showToast('Please select a document file first.', 'warning');
+                        console.log("no doc file");
                         return;
                     }
 
-                    // Hide previous download section
                     docDownloadSection.style.display = 'none';
 
                     const targetLang = docLanguageSelect.value;
                     const targetLangLabel = docLanguageSelect.options[docLanguageSelect.selectedIndex].text || targetLang;
 
-                    // Show accuracy modal before upload/translation
                     await showAccuracyModal(targetLangLabel);
 
                     const formData = new FormData();
@@ -691,38 +1714,33 @@
                     formData.append('target_lang', targetLang);
 
                     const taskItem = createProgressElement(file.name, docTaskList);
-                    // Store filename and language for later use
                     taskItem.dataset.originalFilename = file.name;
-                    taskItem.dataset.targetLanguage = targetLang;
+                    taskItem.dataset.targetLanguage = targetLangLabel;
 
                     fetch('/upload_document', {
                         method: 'POST',
                         body: formData
                     })
-                    .then(response => {
-                        if (!response.ok) {
-                            throw new Error(`Server error: ${response.statusText}`);
-                        }
-                        return response.json();
-                    })
-                    .then(data => {
-                        if (data.error) {
-                            throw new Error(data.error);
-                        }
-                        taskItem.dataset.taskId = data.task_id;
-                        pollDocumentTask(data.task_id, taskItem);
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                        updateProgressElement(taskItem, 0, `Error: ${error.message}`, true);
-                        showToast(`Upload failed: ${error.message}`, 'error');
-                    });
+                        .then(response => {
+                            if (!response.ok) throw new Error(`Server error: ${response.statusText}`);
+                            return response.json();
+                        })
+                        .then(data => {
+                            if (data.error) throw new Error(data.error);
+                            taskItem.dataset.taskId = data.task_id;
+                            pollDocumentTask(data.task_id, taskItem);
+                        })
+                        .catch(error => {
+                            console.error('Error:', error);
+                            updateProgressElement(taskItem, 0, `Error: ${error.message}`, true);
+                            showToast(`Upload failed: ${error.message}`, 'error');
+                        });
                 });
             }
 
-            // --- Enhanced Image (OCR) Upload Handler with Preview ---
+            // --- Image (OCR) Upload Handler ---
             if (ocrUploadForm) {
-                ocrUploadForm.addEventListener('submit', async function(e) {
+                ocrUploadForm.addEventListener('submit', async function (e) {
                     e.preventDefault();
 
                     const file = ocrFileInput.files[0];
@@ -734,19 +1752,15 @@
                     const targetLangLabel = imageLanguageSelect.options[imageLanguageSelect.selectedIndex].text || imageLanguageSelect.value;
                     await showAccuracyModal(targetLangLabel);
 
-                    // Show image preview
                     const reader = new FileReader();
-                    reader.onload = function(event) {
+                    reader.onload = function (event) {
                         imagePreview.src = event.target.result;
                         imagePreviewContainer.style.display = 'block';
                         ocrResultsContainer.style.display = 'none';
-                        
-                        // Scroll to preview
-                        imagePreviewContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        
-                        // Start scanning animation after a brief delay
+
                         setTimeout(() => {
-                            startScanning();
+                            if (scanningOverlay) scanningOverlay.style.display = 'flex';
+                            if (ocrSubmitBtn) ocrSubmitBtn.disabled = true;
                             uploadAndProcessImage(file);
                         }, 500);
                     };
@@ -754,26 +1768,18 @@
                 });
             }
 
-            // Cancel OCR processing
             if (cancelOcrBtn) {
-                cancelOcrBtn.addEventListener('click', function() {
-                    stopScanning();
+                cancelOcrBtn.addEventListener('click', function () {
+                    if (scanningOverlay) scanningOverlay.style.display = 'none';
+                    if (ocrSubmitBtn) ocrSubmitBtn.disabled = false;
                     imagePreviewContainer.style.display = 'none';
-                    ocrFileInput.value = ''; // Clear file input
+                    ocrFileInput.value = '';
+                    const display = document.getElementById('ocr-file-name-display');
+                    if (display) display.textContent = '';
                     currentOcrTaskId = null;
-                    // Maybe also clear task list?
                     if (ocrTaskList) ocrTaskList.innerHTML = '';
+                    showToast('OCR scan cancelled.', 'info');
                 });
-            }
-
-            function startScanning() {
-                if(scanningOverlay) scanningOverlay.classList.add('active');
-                if(ocrSubmitBtn) ocrSubmitBtn.disabled = true;
-            }
-
-            function stopScanning() {
-                if(scanningOverlay) scanningOverlay.classList.remove('active');
-                if(ocrSubmitBtn) ocrSubmitBtn.disabled = false;
             }
 
             function uploadAndProcessImage(file) {
@@ -782,7 +1788,6 @@
                 formData.append('file', file);
                 formData.append('target_lang', targetLang);
 
-                // Hide old results
                 if (ocrResultsContainer) ocrResultsContainer.style.display = 'none';
 
                 const taskItem = createProgressElement(file.name, ocrTaskList);
@@ -791,145 +1796,108 @@
                     method: 'POST',
                     body: formData
                 })
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error(`Server error: ${response.statusText}`);
-                    }
-                    return response.json();
-                })
-                .then(data => {
-                    if (data.error) {
-                        throw new Error(data.error);
-                    }
-                    currentOcrTaskId = data.task_id;
-                    taskItem.dataset.taskId = data.task_id;
-                    pollOcrTaskEnhanced(data.task_id, taskItem);
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    updateProgressElement(taskItem, 0, `Error: ${error.message}`, true);
-                    stopScanning();
-                    if (imagePreviewContainer) imagePreviewContainer.style.display = 'none';
-                    showToast(`Image upload failed: ${error.message}`, 'error');
-                });
+                    .then(response => {
+                        if (!response.ok) throw new Error(`Server error: ${response.statusText}`);
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data.error) throw new Error(data.error);
+                        currentOcrTaskId = data.task_id;
+                        taskItem.dataset.taskId = data.task_id;
+                        pollOcrTaskEnhanced(data.task_id, taskItem);
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        updateProgressElement(taskItem, 0, `Error: ${error.message}`, true);
+                        if (scanningOverlay) scanningOverlay.style.display = 'none';
+                        if (ocrSubmitBtn) ocrSubmitBtn.disabled = false;
+                        showToast(`Image upload failed: ${error.message}`, 'error');
+                    });
             }
 
             // --- Task Polling Functions ---
             function pollDocumentTask(taskId, taskItem) {
                 const interval = setInterval(() => {
-                    // Only poll if task is still relevant
-                    if (!document.body.contains(taskItem)) {
-                        clearInterval(interval);
-                        return;
-                    }
-                    
+                    if (!document.body.contains(taskItem)) { clearInterval(interval); return; }
+
                     fetch(`/task_status/${taskId}`)
-                        .then(response => {
-                            if (!response.ok) {
-                                throw new Error(`Server error: ${response.statusText}`);
-                            }
-                            return response.json();
-                        })
+                        .then(response => response.ok ? response.json() : Promise.reject(`Server error: ${response.statusText}`))
                         .then(task => {
-                            console.log('Task status update:', task);
-                            
                             if (task.status === 'processing') {
                                 updateProgressElement(taskItem, task.progress, `Processing... ${task.progress}%`);
                             } else if (task.status === 'completed') {
                                 clearInterval(interval);
-                                console.log('Translation completed! Download URL:', task.download_url);
                                 updateProgressElement(taskItem, 100, 'Completed.', false, task.download_url);
-                                
-                                // Show download section
+
                                 if (task.download_url) {
-                                    console.log('Setting up download section with URL:', task.download_url);
                                     docDownloadBtn.href = task.download_url;
-                                    docOriginalFilename.textContent = taskItem.dataset.originalFilename || 'N/A';
+                                    docOriginalFilename.textContent = "Complete: " + (taskItem.dataset.originalFilename || 'Document');
                                     docTargetLanguage.textContent = taskItem.dataset.targetLanguage || 'N/A';
                                     docDownloadSection.style.display = 'block';
-                                    console.log('Download section displayed');
-                                    
-                                    // Scroll to download section
-                                    docDownloadSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                                } else {
-                                    console.warn('No download URL provided in task response!');
-                                    throw new Error('Task completed but no download URL received.');
                                 }
-                                
-                                // Add to history
+
                                 const filenameEl = taskItem.querySelector('.filename');
-                                const filename = filenameEl ? filenameEl.textContent : 'unknown file';
                                 addToHistory({
                                     type: 'document',
-                                    filename: filename,
-                                    language: docLanguageSelect.value,
+                                    filename: filenameEl ? filenameEl.textContent : 'unknown file',
+                                    language: docLanguageSelect.options[docLanguageSelect.selectedIndex].text,
                                     downloadUrl: task.download_url,
                                     timestamp: new Date().toISOString()
                                 });
                             } else if (task.status === 'error') {
                                 clearInterval(interval);
-                                console.error('Translation error:', task.error);
                                 updateProgressElement(taskItem, 0, `Error: ${task.error}`, true);
                                 showToast(`Translation Error: ${task.error}`, 'error');
                             }
                         })
                         .catch(error => {
                             clearInterval(interval);
-                            console.error('Polling error:', error);
-                            updateProgressElement(taskItem, 0, `Error: Could not get task status.`, true);
-                            showToast(`Polling error: ${error.message}`, 'error');
+                            updateProgressElement(taskItem, 0, `Error: Could not get status.`, true);
                         });
-                }, 2000); // Poll every 2 seconds
+                }, 2000);
             }
 
-            // Enhanced OCR polling with selectable text display
             function pollOcrTaskEnhanced(taskId, taskItem) {
                 const interval = setInterval(() => {
-                    // Only poll if task is still relevant
-                    if (currentOcrTaskId !== taskId || !document.body.contains(taskItem)) {
-                        clearInterval(interval);
-                        return;
-                    }
+                    if (currentOcrTaskId !== taskId || !document.body.contains(taskItem)) { clearInterval(interval); return; }
 
                     fetch(`/task_status/${taskId}`)
-                        .then(response => {
-                             if (!response.ok) {
-                                throw new Error(`Server error: ${response.statusText}`);
-                            }
-                            return response.json();
-                        })
+                        .then(response => response.ok ? response.json() : Promise.reject(`Server error`))
                         .then(task => {
                             let statusText = `Processing... ${task.progress}%`;
-                            if (task.status === 'processing' && task.progress > 20) {
-                                statusText = `Extracting text... ${task.progress}%`;
-                            }
-                            if (task.status === 'processing' && task.progress > 50) {
-                                statusText = `Translating... ${task.progress}%`;
-                            }
-
                             if (task.status === 'processing') {
                                 updateProgressElement(taskItem, task.progress, statusText);
                             } else if (task.status === 'completed') {
                                 clearInterval(interval);
-                                stopScanning();
-                                
-                                // Hide image preview, show results
+                                if (scanningOverlay) scanningOverlay.style.display = 'none';
+                                if (ocrSubmitBtn) ocrSubmitBtn.disabled = false;
+
                                 setTimeout(() => {
-                                    if(imagePreviewContainer) imagePreviewContainer.style.display = 'none';
+                                    // Keep preview visible as a thumbnail? Let's hide it to make room.
+                                    // if(imagePreviewContainer) imagePreviewContainer.style.display = 'none';
                                     updateProgressElement(taskItem, 100, 'Completed.');
-                                    
-                                    // Display results with selectable text
-                                    displaySelectableResults(task.original_text, task.translated_text, task.download_url, task.translated_text_file);
-                                    
-                                    // Add to history
+
+                                    if (originalTextOutputSelectable) originalTextOutputSelectable.textContent = task.original_text || 'No text extracted.';
+                                    if (translatedTextOutputSelectable) translatedTextOutputSelectable.textContent = task.translated_text || 'Translation failed.';
+
+                                    if (task.download_url && ocrDownloadLink) {
+                                        ocrDownloadLink.href = task.download_url;
+                                        ocrDownloadLink.download = task.translated_text_file || 'translation.txt';
+                                        ocrDownloadLink.style.display = 'inline-block';
+                                    }
+
+                                    if (ocrResultsContainer) {
+                                        ocrResultsContainer.style.display = 'block';
+                                        ocrResultsContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                                    }
+
                                     const filenameEl = taskItem.querySelector('.filename');
-                                    const filename = filenameEl ? filenameEl.textContent : 'unknown file';
                                     addToHistory({
                                         type: 'image',
-                                        filename: filename,
-                                        original: (task.original_text || '').substring(0, 100) + ((task.original_text || '').length > 100 ? '...' : ''),
-                                        translated: (task.translated_text || '').substring(0, 100) + ((task.translated_text || '').length > 100 ? '...' : ''),
-                                        language: imageLanguageSelect.value,
+                                        filename: filenameEl ? filenameEl.textContent : 'unknown file',
+                                        original: (task.original_text || '').substring(0, 50) + '...',
+                                        translated: (task.translated_text || '').substring(0, 50) + '...',
+                                        language: imageLanguageSelect.options[imageLanguageSelect.selectedIndex].text,
                                         downloadUrl: task.download_url,
                                         timestamp: new Date().toISOString()
                                     });
@@ -937,128 +1905,65 @@
 
                             } else if (task.status === 'error') {
                                 clearInterval(interval);
-                                stopScanning();
-                                if(imagePreviewContainer) imagePreviewContainer.style.display = 'none';
+                                if (scanningOverlay) scanningOverlay.style.display = 'none';
+                                if (ocrSubmitBtn) ocrSubmitBtn.disabled = false;
                                 updateProgressElement(taskItem, 0, `Error: ${task.error}`, true);
                                 showToast(`OCR Error: ${task.error}`, 'error');
                             }
                         })
                         .catch(error => {
                             clearInterval(interval);
-                            stopScanning();
-                            if(imagePreviewContainer) imagePreviewContainer.style.display = 'none';
-                            console.error('Polling error:', error);
-                            updateProgressElement(taskItem, 0, `Error: Could not get task status.`, true);
-                            showToast(`Polling error: ${error.message}`, 'error');
+                            if (scanningOverlay) scanningOverlay.style.display = 'none';
+                            if (ocrSubmitBtn) ocrSubmitBtn.disabled = false;
+                            updateProgressElement(taskItem, 0, `Error: Polling failed.`, true);
                         });
                 }, 2000);
             }
 
-            // Display results with selectable text
-            function displaySelectableResults(originalText, translatedText, downloadUrl, filename) {
-                // Populate selectable text areas
-                if (originalTextOutputSelectable) originalTextOutputSelectable.textContent = originalText || 'No text extracted.';
-                if (translatedTextOutputSelectable) translatedTextOutputSelectable.textContent = translatedText || 'Translation failed.';
-                
-                // Show download button
-                if (downloadUrl && ocrDownloadLink) {
-                    ocrDownloadLink.href = downloadUrl;
-                    ocrDownloadLink.download = filename;
-                    ocrDownloadLink.style.display = 'inline-block';
-                }
-                
-                // Show results container
-                if (ocrResultsContainer) {
-                    ocrResultsContainer.style.display = 'block';
-                    ocrResultsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
-            }
-
-            // Copy button functionality
-            document.addEventListener('click', function(e) {
+            // Copy button logic
+            document.addEventListener('click', function (e) {
                 const copyButton = e.target.closest('.copy-btn');
                 if (copyButton) {
                     const targetId = copyButton.dataset.target;
                     const textElement = document.getElementById(targetId);
-                    
                     if (textElement) {
                         const text = textElement.textContent;
-                        // Fallback for insecure contexts (like http)
                         try {
-                            if (navigator.clipboard && window.isSecureContext) {
+                            if (navigator.clipboard) {
                                 navigator.clipboard.writeText(text).then(() => {
                                     showCopiedFeedback(copyButton);
-                                }).catch(err => {
-                                    console.warn('Clipboard API failed, using fallback:', err);
-                                    fallbackCopyTextToClipboard(text, copyButton);
-                                });
-                            } else {
-                                fallbackCopyTextToClipboard(text, copyButton);
-                            }
-                        } catch(e) {
-                             console.warn('Clipboard API not available, using fallback:', e);
-                             fallbackCopyTextToClipboard(text, copyButton);
-                        }
+                                }).catch(() => fallbackCopy(text, copyButton));
+                            } else { fallbackCopy(text, copyButton); }
+                        } catch (err) { fallbackCopy(text, copyButton); }
                     }
                 }
             });
-            
-            function fallbackCopyTextToClipboard(text, btn) {
-                const textArea = document.createElement("textarea");
-                textArea.value = text;
-                
-                // Avoid scrolling to bottom
-                textArea.style.top = "0";
-                textArea.style.left = "0";
-                textArea.style.position = "fixed";
 
-                document.body.appendChild(textArea);
-                textArea.focus();
-                textArea.select();
-
+            function fallbackCopy(text, btn) {
+                const ta = document.createElement("textarea"); ta.value = text;
+                ta.style.position = "fixed"; document.body.appendChild(ta); ta.focus(); ta.select();
                 try {
-                    const successful = document.execCommand('copy');
-                    if(successful) {
-                        showCopiedFeedback(btn);
-                    } else {
-                        throw new Error('Fallback copy failed');
-                    }
-                } catch (err) {
-                    console.error('Fallback: Oops, unable to copy', err);
-                    showToast('Failed to copy text.', 'error');
-                }
-                document.body.removeChild(textArea);
+                    document.execCommand('copy') ? showCopiedFeedback(btn) : showToast('Copy failed.', 'error');
+                } catch (e) { } document.body.removeChild(ta);
             }
 
             function showCopiedFeedback(btn) {
-                const originalHTML = btn.innerHTML;
-                btn.innerHTML = '<span class="copy-icon">✅</span> Copied!';
+                const original = btn.innerHTML;
+                btn.innerHTML = '✅ Copied!';
                 btn.disabled = true;
-                
-                setTimeout(() => {
-                    btn.innerHTML = originalHTML;
-                    btn.disabled = false;
-                }, 2000);
+                setTimeout(() => { btn.innerHTML = original; btn.disabled = false; }, 2000);
             }
 
-
-            // --- UI Helper Functions ---
             function createProgressElement(filename, listElement) {
                 const taskItem = document.createElement('div');
                 taskItem.className = 'task-item';
-                
                 taskItem.innerHTML = `
                     <span class="filename">${filename}</span>
-                    <div class="progress-bar-container">
-                        <div class="progress-bar"></div>
-                    </div>
+                    <div class="progress-bar-container"><div class="progress-bar"></div></div>
                     <span class="status">Starting...</span>
-                    <a href="#" class="download-link" style="display: none;">Download</a>
+                    <a href="#" class="download-link" style="display: none; background:var(--success-color); color:white; padding:5px 15px; border-radius:10px; text-decoration:none; font-weight:bold;">Download</a>
                 `;
-                
-                if (listElement) {
-                    listElement.prepend(taskItem);
-                }
+                if (listElement) listElement.prepend(taskItem);
                 return taskItem;
             }
 
@@ -1074,9 +1979,9 @@
                     if (progressBar) progressBar.style.backgroundColor = 'var(--danger-color)';
                     if (statusText) statusText.style.color = 'var(--danger-color)';
                 } else if (progress === 100) {
-                     if (progressBar) progressBar.style.backgroundColor = 'var(--success-color)';
+                    if (progressBar) progressBar.style.backgroundColor = 'var(--success-color)';
                 } else {
-                     if (progressBar) progressBar.style.backgroundColor = 'var(--primary-color)';
+                    if (progressBar) progressBar.style.backgroundColor = 'var(--primary-blue)';
                 }
 
                 if (downloadUrl && downloadLink) {
@@ -1087,73 +1992,50 @@
                 }
             }
 
-            // --- History Management Functions ---
             function addToHistory(entry) {
                 try {
                     let history = JSON.parse(localStorage.getItem('translationHistory') || '[]');
-                    history.unshift(entry); // Add to beginning
-                    
-                    // Keep only last 50 entries
-                    if (history.length > 50) {
-                        history = history.slice(0, 50);
-                    }
-                    
+                    history.unshift(entry);
+                    if (history.length > 50) history = history.slice(0, 50);
                     localStorage.setItem('translationHistory', JSON.stringify(history));
-                    if (historyList) { // Only load if history list is on the page
-                        loadHistory();
-                    }
-                } catch (e) {
-                    console.error("Failed to add to history:", e);
-                    showToast("Could not save to history (localStorage may be full or disabled).", "warning");
-                }
+                    if (historyList) loadHistory();
+                } catch (e) { console.error(e); }
             }
 
             function loadHistory() {
-                if (!historyList) return; // Don't run if the element doesn't exist
-
+                if (!historyList) return;
                 try {
                     const history = JSON.parse(localStorage.getItem('translationHistory') || '[]');
-                    
                     if (history.length === 0) {
-                        historyList.innerHTML = '<p class="empty-history">No translation history yet. Start translating to see your history here.</p>';
+                        historyList.innerHTML = '<p style="opacity:0.7;">No translation history yet.</p>';
                         return;
                     }
-
-                    historyList.innerHTML = history.map((entry, index) => {
-                        const date = new Date(entry.timestamp);
-                        const formattedDate = date.toLocaleString();
-                        const typeIcon = entry.type === 'text' ? '📝' : entry.type === 'document' ? '📄' : '🖼️';
-                        
-                        // Sanitize to prevent basic XSS
-                        const safeLanguage = entry.language ? String(entry.language).replace(/</g, "&lt;") : 'N/A';
-                        const safeFilename = entry.filename ? String(entry.filename).replace(/</g, "&lt;") : '';
-                        const safeOriginal = entry.original ? String(entry.original).replace(/</g, "&lt;") : '';
-                        const safeTranslated = entry.translated ? String(entry.translated).replace(/</g, "&lt;") : '';
-                        const safeDownloadUrl = entry.downloadUrl ? String(entry.downloadUrl).replace(/"/g, "&quot;") : '';
-
+                    historyList.innerHTML = history.map((entry) => {
+                        const date = new Date(entry.timestamp).toLocaleString();
+                        const icon = entry.type === 'text' ? '📝' : entry.type === 'document' ? '📄' : '🖼️';
                         return `
                             <div class="history-item">
                                 <div class="history-header">
-                                    <span class="history-type">${typeIcon} ${entry.type.charAt(0).toUpperCase() + entry.type.slice(1)}</span>
-                                    <span class="history-date">${formattedDate}</span>
+                                    <span>${icon} ${entry.type.toUpperCase()} - ${entry.language}</span>
+                                    <span>${date}</span>
                                 </div>
                                 <div class="history-content">
-                                    <div class="history-language"><strong>Target:</strong> ${safeLanguage}</div>
-                                    ${safeFilename ? `<div class="history-filename"><strong>File:</strong> ${safeFilename}</div>` : ''}
-                                    ${safeOriginal ? `<div class="history-text"><strong>Original:</strong> ${safeOriginal}</div>` : ''}
-                                    ${safeTranslated ? `<div class="history-text"><strong>Translated:</strong> ${safeTranslated}</div>` : ''}
-                                    ${safeDownloadUrl ? `<a href="${safeDownloadUrl}" class="history-download" download>Download</a>` : ''}
+                                    ${entry.filename ? `<div><strong>File:</strong> ${entry.filename}</div>` : ''}
+                                    ${entry.type === 'text' ? `<div class="history-text"><strong>Output:</strong> ${entry.translated}</div>` : ''}
+                                    ${entry.downloadUrl ? `<a href="${entry.downloadUrl}" class="history-download" download>Download Result</a>` : ''}
                                 </div>
                             </div>
                         `;
                     }).join('');
                 } catch (e) {
-                     console.error("Failed to load history:", e);
-                     historyList.innerHTML = '<p class="empty-history" style="color:var(--danger-color);">Could not load history. LocalStorage may be disabled.</p>';
+                    historyList.innerHTML = '<p style="color:red;">Could not load history.</p>';
                 }
             }
+
+            // Execute on load to populate state
+            loadFavorites();
         });
     </script>
 </body>
-</html>
 
+</html>

@@ -21,136 +21,96 @@ import traceback # For detailed error logging
 
 def extract_pdf_elements(file_path):
     """
-    ENHANCED: Extracts text from PDF using PyMuPDF with OCR fallback for scanned pages.
-    Preserves images, coordinates, and comprehensive style information.
+    ENHANCED: Extracts text from PDF per-LINE (not per-block) to preserve exact
+    vertical positioning. Each line becomes its own element with a tight bbox.
     """
-    doc = None # Initialize doc to None
+    doc = None
     elements = []
-    images_info = []  # Track image locations to avoid overwriting
 
     try:
         doc = fitz.open(file_path)
-        print(f"--- Starting PDF Extraction for: {os.path.basename(file_path)} ---") # Added logging
-        # PyMuPDF's Document is iterable - linter doesn't recognize this
+        print(f"--- Starting PDF Extraction (per-line) for: {os.path.basename(file_path)} ---")
+
         for page_num, page in enumerate(doc):  # type: ignore[arg-type]
-            print(f"  Processing PDF Page {page_num + 1}/{doc.page_count}") # Added logging
-            # --- 1. Extract and catalog all images on this page ---
-            image_list = page.get_images(full=True)
-            page_image_count = 0 # Added logging
-            for img_index, img in enumerate(image_list):
-                xref = img[0]
-                try:
-                    # get_image_bbox can return multiple rects, take the first one
-                    bboxes = page.get_image_bbox(img)
-                    if bboxes:
-                        # Ensure bbox is a tuple (x0, y0, x1, y1)
-                        bbox_tuple = bboxes if isinstance(bboxes, tuple) else bboxes[0]
-                        images_info.append({
-                            "page_num": page_num,
-                            "bbox": bbox_tuple,
-                            "xref": xref
-                        })
-                        page_image_count += 1 # Added logging
-                except Exception as img_e:
-                    print(f"⚠️ Warning: Could not get bbox for image {xref} on page {page_num+1}: {img_e}")
-            # if page_image_count > 0: print(f"    Found {page_image_count} images on page.") # Added logging
+            print(f"  Processing PDF Page {page_num + 1}/{doc.page_count}")
 
-
-            # --- 2. Attempt digital text extraction ---
-            page_dict = page.get_text("dict", flags=fitz.TEXTFLAGS_DICT & ~fitz.TEXT_PRESERVE_LIGATURES & ~fitz.TEXT_PRESERVE_WHITESPACE) # Flags to potentially improve spacing
-            text_blocks = []
+            page_dict = page.get_text("dict", flags=fitz.TEXTFLAGS_DICT & ~fitz.TEXT_PRESERVE_LIGATURES & ~fitz.TEXT_PRESERVE_WHITESPACE)
             has_digital_text = False
-            page_block_count = 0 # Added logging
+            line_count = 0
 
             for block in page_dict.get("blocks", []):
-                if block["type"] == 0:  # Text block
-                    block_text = ""
+                if block["type"] != 0:  # Skip non-text blocks (images etc.)
+                    continue
+
+                for line in block.get("lines", []):
+                    # Build line text from spans
+                    line_text = ""
                     font_sizes = []
                     font_names = []
-                    font_flags = []  # To detect bold/italic
-                    span_texts = [] # Store individual span texts to handle spacing better
+                    font_flags = []
 
-                    for line in block.get("lines", []):
-                        line_text = ""
-                        for span in line.get("spans", []):
-                            span_text = span.get("text", "")
-                            # Basic whitespace normalization within spans
-                            normalized_span_text = ' '.join(span_text.split())
-                            if normalized_span_text: # Only add if not just whitespace
-                                line_text += normalized_span_text + " " # Add space between spans
-                                font_sizes.append(round(span["size"]))
-                                font_names.append(span.get("font", "helv"))
-                                font_flags.append(span.get("flags", 0))
-                        # Add line text to block text if it's not empty, add newline
-                        stripped_line_text = line_text.strip()
-                        if stripped_line_text:
-                            block_text += stripped_line_text + "\n" # Use newline between lines
+                    for span in line.get("spans", []):
+                        span_text = span.get("text", "")
+                        normalized = ' '.join(span_text.split())
+                        if normalized:
+                            line_text += normalized + " "
+                            font_sizes.append(round(span["size"]))
+                            font_names.append(span.get("font", "helv"))
+                            font_flags.append(span.get("flags", 0))
 
-                    # Final cleanup for the block text
-                    final_block_text = block_text.strip() # Remove leading/trailing whitespace including newlines
+                    stripped_line = line_text.strip()
+                    if not stripped_line:
+                        continue
 
-                    if final_block_text:
-                        has_digital_text = True
-                        page_block_count += 1 # Added logging
-                        # Determine dominant font characteristics
-                        common_size = Counter(font_sizes).most_common(1)[0][0] if font_sizes else 10
-                        common_font = Counter(font_names).most_common(1)[0][0] if font_names else "helv"
+                    has_digital_text = True
+                    line_count += 1
 
-                        # Detect bold/italic from flags (bit masking)
-                        # Check flags more robustly
-                        is_bold = any((f & (1 << 4)) for f in font_flags) # Bit 4 = bold
-                        is_italic = any((f & (1 << 0)) for f in font_flags) # Bit 0 = italic
+                    # Compute tight line bbox from the line dict
+                    line_bbox = line.get("bbox", block["bbox"])
 
-                        # Simple heuristic for headings (larger font size compared to common, maybe bold)
-                        # This might need refinement based on document structure
-                        is_heading_heuristic = (font_sizes and common_size > 14) or (is_bold and common_size > 12)
+                    # Font characteristics for this line
+                    common_size = Counter(font_sizes).most_common(1)[0][0] if font_sizes else 10
+                    common_font = Counter(font_names).most_common(1)[0][0] if font_names else "helv"
+                    is_bold = any((f & (1 << 4)) for f in font_flags)
+                    is_italic = any((f & (1 << 0)) for f in font_flags)
+                    is_heading = (font_sizes and common_size > 14) or (is_bold and common_size > 12)
 
+                    elements.append({
+                        "type": "paragraph",
+                        "text": stripped_line,
+                        "is_heading": is_heading,
+                        "page_num": page_num,
+                        "bbox": line_bbox,
+                        "font_size": common_size,
+                        "font_name": common_font,
+                        "is_bold": is_bold,
+                        "is_italic": is_italic,
+                        "is_image_text": False,
+                    })
 
-                        text_blocks.append({
-                            "type": "paragraph", # Treat each block as paragraph for now
-                            "text": final_block_text,
-                            "is_heading": is_heading_heuristic, # Use heuristic
-                            "page_num": page_num,
-                            "bbox": block["bbox"],
-                            "font_size": common_size,
-                            "font_name": common_font,
-                            "is_bold": is_bold,
-                            "is_italic": is_italic,
-                            "is_image_text": False # Assuming not from OCR here
-                        })
-            # print(f"    Found {page_block_count} text blocks on page.") # Added logging
-
-            # --- 3. SKIP OCR (as before) ---
             if not has_digital_text:
                 print(f"⚠️ Page {page_num+1} has minimal/no digital text (likely scanned/image).")
                 print(f"   💡 TIP: For scanned PDFs, use online OCR (e.g., Adobe) before uploading.")
-                # Optionally add placeholder
-                # text_blocks.append({ ... placeholder dict ... })
 
-            elements.extend(text_blocks)
+            print(f"    Extracted {line_count} text lines from page {page_num+1}.")
 
-        print(f"--- Finished PDF Extraction ---") # Added logging
-        print(f"  Total elements extracted: {len(elements)}") # Added logging
-        if images_info:
-            print(f"  Total images found: {len(images_info)}") # Added logging
-
-        # Remove trailing [EMPTY] placeholders if any were added and are last
+        # Remove trailing [EMPTY] placeholders
         while elements and elements[-1].get("text", "") == "[EMPTY]":
             elements.pop()
 
-        # <<< ADDED LOGGING >>>
-        print(f"  Returning {len(elements)} elements from PDF extraction.")
+        print(f"--- Finished PDF Extraction ---")
+        print(f"  Total line elements extracted: {len(elements)}")
         return elements
 
     except Exception as e:
         print(f"❌ Error extracting PDF elements from {file_path}: {e}")
         traceback.print_exc()
-        return [] # Return empty list on error
+        return []
     finally:
         if doc:
             try:
                 doc.close()
-            except Exception: pass # Ignore close errors
+            except Exception: pass
 
 def extract_docx_elements_and_objects(file_path):
     """
@@ -424,31 +384,9 @@ def process_file(file_path, target_lang, output_format=None, task_id=None, tasks
         created_temp_files = []
 
         if original_format == "pdf":
-            # NEW WORKFLOW: Convert PDF -> DOCX first (preserve layout), then extract DOCX elements
-            print(f"🔁 Converting source PDF to DOCX for high-fidelity translation...")
-            temp_converted_docx = os.path.join(output_dir, f"converted_{uuid.uuid4()}.docx")
-            try:
-                convert_pdf_to_docx(file_path, temp_converted_docx)
-                created_temp_files.append(temp_converted_docx)
-                print(f"  ✅ PDF converted to DOCX: {temp_converted_docx}")
-            except Exception as conv_e:
-                print(f"❌ PDF->DOCX conversion failed: {conv_e}")
-                traceback.print_exc()
-                # Update task status if applicable and abort
-                if task_id and tasks and task_id in tasks:
-                    tasks[task_id]["status"] = "error"
-                    tasks[task_id]["error_message"] = "PDF to DOCX conversion failed."
-                return {}
-
-            # Extract from the converted DOCX (this preserves paragraphs, textboxes, and formatting metadata)
-            elements, standard_paragraph_objects, textbox_paragraph_elements, _, doc_object = extract_docx_elements_and_objects(temp_converted_docx)
-            
-            # Enhance elements with layout analysis
-            elements = doc_analyzer.enhance_extraction(temp_converted_docx, elements)
-            
-            # Treat the rest of the flow as DOCX-based (so rebuild uses DOCX routines and conversion back to PDF)
-            original_format = "docx"
-            file_path = temp_converted_docx
+            # Native PyMuPDF extraction to preserve exact layout and images
+            print(f"📄 Using direct PyMuPDF Extraction for high-fidelity PDF translation...")
+            elements = extract_pdf_elements(file_path)
         elif original_format == "docx":
             # Pass None for textbox_shapes as it's not currently used
             elements, standard_paragraph_objects, textbox_paragraph_elements, _, doc_object = extract_docx_elements_and_objects(file_path)

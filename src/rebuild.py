@@ -24,21 +24,45 @@ bold_pattern = re.compile(r'\*\*(.*?)\*\*')
 # --- Map language to expected TTF FILENAME ---
 # Assumes these files exist in a 'fonts' directory relative to this script's location
 LANGUAGE_TTF_MAP = {
-    "Hindi": "NotoSansDevanagari-Regular.ttf",
-    "Marathi": "NotoSansDevanagari-Regular.ttf",
-    "Bengali": "NotoSansBengali-Regular.ttf",
-    "Japanese": "NotoSansJP-Regular.otf",
-    "Chinese": "NotoSansSC-Regular.otf",
-    "Irish": "NotoSansIrish-Regular.ttf",
-    "Tamil": "NotoSansTamil-Regular.ttf",
-    "Italian": "NotoSansItalic-Regular.ttf",
-    "Spanish": "NotoSans-Regular.ttf",
-    "French": "NotoSans-Regular.ttf",
-    "German": "NotoSans-Regular.ttf",
-    "Russian": "NotoSans-Regular.ttf",
-    "Arabic": "NotoSansArabic-Regular.ttf",
-    "Telugu": "NotoSansTelugu-Regular.ttf",
-    "Canada": "NotoSans-Regular.ttf",
+    # Devanagari Script Languages
+    "hindi": "NotoSansDevanagari-Regular.ttf",
+    "marathi": "NotoSansDevanagari-Regular.ttf",
+    "nepali": "NotoSansDevanagari-Regular.ttf",
+    "sanskrit": "NotoSansDevanagari-Regular.ttf",
+    "konkani": "NotoSansDevanagari-Regular.ttf",
+    "kashmiri": "NotoSansDevanagari-Regular.ttf",
+    "dogri": "NotoSansDevanagari-Regular.ttf",
+    "sindhi": "NotoSansDevanagari-Regular.ttf",
+    "maithili": "NotoSansDevanagari-Regular.ttf",
+    "bodo": "NotoSansDevanagari-Regular.ttf",
+    
+    # Bengali-Assamese Script Languages
+    "bengali": "NotoSansBengali-Regular.ttf",
+    "assamese": "NotoSansBengali-Regular.ttf",
+    "manipuri": "NotoSansBengali-Regular.ttf",
+    
+    # Other Scripts (require their own TTF if we had them, defaulting to default font otherwise)
+    "gujarati": "NotoSansGujarati-Regular.ttf",
+    "punjabi": "NotoSansGurmukhi-Regular.ttf",
+    "odia": "NotoSansOriya-Regular.ttf",
+    "tamil": "NotoSansTamil-Regular.ttf",
+    "telugu": "NotoSansTelugu-Regular.ttf",
+    "kannada": "NotoSansKannada-Regular.ttf",
+    "malayalam": "NotoSansMalayalam-Regular.ttf",
+    "urdu": "NotoSansArabic-Regular.ttf",
+    "santali": "NotoSansOlChiki-Regular.ttf",
+
+    # International
+    "japanese": "NotoSansJP-Regular.otf",
+    "chinese": "NotoSansSC-Regular.otf",
+    "irish": "NotoSansIrish-Regular.ttf",
+    "italian": "NotoSansItalic-Regular.ttf",
+    "spanish": "NotoSans-Regular.ttf",
+    "french": "NotoSans-Regular.ttf",
+    "german": "NotoSans-Regular.ttf",
+    "russian": "NotoSans-Regular.ttf",
+    "arabic": "NotoSansArabic-Regular.ttf",
+    "english": "NotoSans-Regular.ttf",
 }
 DEFAULT_FONT_REF = "helv" # PyMuPDF built-in reference name for Helvetica
 
@@ -158,67 +182,49 @@ def rebuild_pdf_in_place(original_file_path, translated_elements, output_path, t
             )
             if not page_elements: continue
 
-            # --- PRE-EMBED FONTS FOR THIS PAGE (CRITICAL FIX) ---
-            regular_fontname = None
-            bold_fontname = None
+            # --- CREATE FONT OBJECTS (using fitz.Font for proper Unicode support) ---
+            regular_font_obj = None
+            bold_font_obj = None
             
-            print(f"\n  🔧 Font Embedding for Page {page_num + 1}:")
-            print(f"    regular_font_found: {regular_font_found}")
-            print(f"    font_path: {font_path}")
-            print(f"    bold_font_path: {bold_font_path}")
+            print(f"\n  🔧 Font Setup for Page {page_num + 1}:")
             
-            # Pre-embed regular font
             if regular_font_found and font_path:
                 try:
-                    print(f"    🔴 Attempting to embed: {font_path}")
-                    xref = page.insert_font(fontfile=font_path, encoding=0)  # Returns integer xref
-                    regular_fontname = f"/{xref}"  # Convert to string format "/48", "/49", etc.
-                    print(f"  ✅ Pre-embedded regular font: {os.path.basename(font_path)} -> {regular_fontname}")
+                    regular_font_obj = fitz.Font(fontfile=font_path)
+                    print(f"  ✅ Loaded regular font: {os.path.basename(font_path)}")
                 except Exception as font_e:
-                    print(f"  ❌ Failed to pre-embed regular font: {font_e}")
-                    traceback.print_exc()
-                    regular_fontname = None
-            else:
-                print(f"  ⚠️ Skipping regular font embedding (not found or flag false)")
+                    print(f"  ❌ Failed to load regular font: {font_e}")
             
-            # Pre-embed bold font
             if bold_font_path:
                 try:
-                    print(f"    🔴 Attempting to embed bold: {bold_font_path}")
-                    xref_bold = page.insert_font(fontfile=bold_font_path, encoding=0)
-                    bold_fontname = f"/{xref_bold}"
-                    print(f"  ✅ Pre-embedded bold font: {os.path.basename(bold_font_path)} -> {bold_fontname}")
+                    bold_font_obj = fitz.Font(fontfile=bold_font_path)
+                    print(f"  ✅ Loaded bold font: {os.path.basename(bold_font_path)}")
                 except Exception as bold_e:
-                    print(f"  ❌ Failed to pre-embed bold font: {bold_e}")
-                    traceback.print_exc()
-                    bold_fontname = None
-            else:
-                print(f"  🚨 No bold font path available")
+                    print(f"  ❌ Failed to load bold font: {bold_e}")
 
             # --- Redact original text areas ---
             image_rects = []
-            try: # Defensive coding for image extraction
+            try:
                 for img_info in page.get_images(full=True):
                     try:
                         bboxes = page.get_image_bbox(img_info)
                         if bboxes:
                             img_rect = fitz.Rect(bboxes if isinstance(bboxes, tuple) else bboxes[0])
                             image_rects.append(img_rect)
-                    except Exception as img_e: pass # Ignore bbox errors
+                    except Exception as img_e: pass
             except Exception as get_img_e:
                  print(f"  ⚠️ Error getting images for redaction check: {get_img_e}")
 
-            redactions_added = 0 # Logging
+            redactions_added = 0
             for el in page_elements:
                  if el.get("text", "[EMPTY]") != "[EMPTY]" and "bbox" in el:
                     try:
                         text_rect = fitz.Rect(el["bbox"])
-                        if text_rect.is_empty or text_rect.width <= 0 or text_rect.height <= 0: continue # Skip invalid rects
+                        if text_rect.is_empty or text_rect.width <= 0 or text_rect.height <= 0: continue
                         overlaps_image = False
                         if image_rects:
                             for img_rect in image_rects:
                                 intersection = text_rect & img_rect
-                                # Check if intersection area is significant compared to text area
                                 if not intersection.is_empty and (intersection.width * intersection.height) > (text_rect.width * text_rect.height * 0.5):
                                     overlaps_image = True; break
                         if not overlaps_image:
@@ -232,88 +238,131 @@ def rebuild_pdf_in_place(original_file_path, translated_elements, output_path, t
 
 
             # --- Insert translated text ---
-            insertions_done = 0 # Logging
+            # For Indic scripts (Bengali, Devanagari, Tamil, etc.) we MUST use insert_htmlbox()
+            # which routes through MuPDF's full HTML/CSS renderer with HarfBuzz-level shaping.
+            # TextWriter.append() bypasses OpenType GSUB/GPOS, breaking conjuncts and vowel placement.
+            # For Latin scripts, TextWriter is used for performance.
+            insertions_done = 0
+            use_html_rendering = (font_path is not None)  # Use HTML for any custom font (Indic/CJK)
+
+            # Build fitz.Archive + CSS for HTML rendering (only once per page)
+            font_archive = None
+            font_css = ""
+            font_css_bold = ""
+            if use_html_rendering and font_path:
+                try:
+                    font_dir = os.path.dirname(font_path)
+                    font_archive = fitz.Archive(font_dir)
+                    font_basename = os.path.basename(font_path)
+                    font_css = (
+                        f"@font-face {{ font-family: 'TransFont'; src: url('{font_basename}'); font-weight: normal; }}"
+                        f" * {{ font-family: 'TransFont', sans-serif; color: black; margin: 0; padding: 0; }}"
+                    )
+                    if bold_font_path and os.path.exists(bold_font_path):
+                        bold_basename = os.path.basename(bold_font_path)
+                        font_css_bold = (
+                            f"@font-face {{ font-family: 'TransFont'; src: url('{bold_basename}'); font-weight: bold; }}"
+                            f" @font-face {{ font-family: 'TransFont'; src: url('{font_basename}'); font-weight: normal; }}"
+                            f" * {{ font-family: 'TransFont', sans-serif; color: black; margin: 0; padding: 0; }}"
+                        )
+                except Exception as arc_e:
+                    print(f"  ⚠️ Could not build font archive: {arc_e}")
+                    use_html_rendering = False
+
+            # Fallback TextWriter for non-HTML path
+            tw = fitz.TextWriter(page.rect)
+            tw_used = False
+
             for el in page_elements:
                 text = el.get("text", "[EMPTY]")
                 if text == "[EMPTY]" or "bbox" not in el: continue
                 try:
                     bbox = fitz.Rect(el["bbox"])
                     if bbox.is_empty or bbox.width <= 0 or bbox.height <= 0:
-                        print(f"  ⚠️ Skipping element - invalid or empty bbox dimensions: {bbox}")
                         continue
 
-                    # Determine which FONT REFERENCE to use (from pre-embedded fonts)
                     is_bold_in_el = el.get("is_bold", False)
+                    text_to_render = text.replace("**", "")
+                    font_size = max(el.get("font_size", 9.0), 4.0)
+                    available_width = bbox.width
 
-                    # --- Font Selection Logic (using pre-embedded font references) ---
-                    selected_fontname = None  # Will be like "/48", "/49" from insert_font()
-                    
-                    if is_bold_in_el and bold_fontname:
-                        selected_fontname = bold_fontname  # Use pre-embedded bold font
-                    elif regular_fontname:
-                        selected_fontname = regular_fontname  # Use pre-embedded regular font
-                    else:
-                        # Fallback to built-in font if no custom fonts were embedded
-                        selected_fontname = DEFAULT_FONT_REF  # "helv" (Helvetica)
-                        if page_num == 0 and insertions_done < 1:
-                            print(f"  ⚠️ No custom fonts embedded, using default '{selected_fontname}' for page {page_num + 1}")
+                    if use_html_rendering and font_archive:
+                        # ✅ Use insert_htmlbox — MuPDF HTML renderer applies proper Indic shaping
+                        # Font size: compute to fit width, also cap to 90% of line height
+                        render_font_size = font_size
+                        # Use font object to measure (for width scaling)
+                        measure_font = bold_font_obj if (is_bold_in_el and bold_font_obj) else regular_font_obj
+                        if measure_font:
+                            text_width = measure_font.text_length(text_to_render, fontsize=render_font_size)
+                            if text_width > available_width and available_width > 0:
+                                render_font_size = font_size * (available_width / text_width)
+                        max_h = bbox.height * 0.90
+                        if render_font_size > max_h:
+                            render_font_size = max_h
+                        render_font_size = max(render_font_size, 4.0)
 
+                        # Build CSS pick: bold or normal
+                        css = font_css_bold if (is_bold_in_el and font_css_bold) else font_css
+                        fw = "bold" if is_bold_in_el else "normal"
 
-                    text_to_render = text.replace("**", "") # Remove bold markers if any
+                        # Expand the rect slightly vertically to accommodate Indic ascenders/descenders
+                        # The bbox is tight around the original line, Indic glyphs need ~20% extra room
+                        expand = bbox.height * 0.25
+                        render_rect = fitz.Rect(bbox.x0, bbox.y0 - expand, bbox.x1, bbox.y1 + expand)
+                        # Clip render_rect to page boundaries
+                        render_rect = render_rect & page.rect
 
-                    # Get alignment
-                    align = fitz.TEXT_ALIGN_LEFT # Default to left
-                    align_str = el.get("alignment", "LEFT").upper()
-                    if align_str == "CENTER": align = fitz.TEXT_ALIGN_CENTER
-                    elif align_str == "RIGHT": align = fitz.TEXT_ALIGN_RIGHT
-                    elif align_str == "JUSTIFY": align = fitz.TEXT_ALIGN_JUSTIFY
-
-                    font_size = max(el.get("font_size", 9.0), 4.0) # Ensure min size 4
-
-                    # Try inserting text with automatic font size reduction if needed
-                    result = -1 # PyMuPDF returns negative value if text doesn't fit
-                    current_font_size = font_size
-                    min_font_size = 4.0 # Minimum readable font size
-
-                    while result < 0 and current_font_size >= min_font_size:
+                        html_content = (
+                            f'<p style="font-size:{render_font_size:.2f}pt; font-weight:{fw}; '
+                            f'white-space:nowrap; overflow:hidden; line-height:1;">'
+                            f'{text_to_render}</p>'
+                        )
                         try:
-                            # ✅ FIXED: Use pre-embedded font reference (string like "/48")
-                            result = page.insert_textbox(
-                                bbox,
-                                text_to_render,
-                                fontsize=current_font_size,
-                                fontname=selected_fontname,  # ✅ Use pre-embedded font reference
-                                align=align,
-                                color=(0, 0, 0)  # Black text
-                            )
-
-                        except Exception as textbox_e:
-                            print(f"  ❌ Error during insert_textbox: {textbox_e}")
-                            print(f"     Text: '{text_to_render[:50]}...', Font: {selected_fontname}, Size: {current_font_size}")
-                            traceback.print_exc()
-                            result = -99 # Indicate failure due to exception
-                            break # Stop trying for this element
-
-                        if result < 0 and current_font_size >= min_font_size + 1: # Only reduce if not already at min
-                            current_font_size -= 1.0 # Decrement by 1 point
-                        elif result >= 0:
-                            # Success!
-                            if current_font_size < font_size:
-                                print(f"  📝 Reduced font size from {font_size:.1f} to {current_font_size:.1f} for better fit for '{text_to_render[:20]}...'")
+                            page.insert_htmlbox(render_rect, html_content, css=css, archive=font_archive)
                             insertions_done += 1
-                            break # Exit the while loop on success
-                        else: # result < 0 and current_font_size < min_font_size + 1
-                             break # Stop trying if already at minimum or below
-
-
-                    # Log failure if result is still negative after trying
-                    if result < 0:
-                        print(f"  ⚠️ Text insertion failed even at minimum font size {min_font_size:.1f}: '{text_to_render[:50]}...'")
-                        print(f"     Original size: {font_size:.1f}, BBox: {bbox}, Font: {selected_fontname}")
+                            if render_font_size < font_size:
+                                print(f"  📝 Scaled font {font_size:.0f}→{render_font_size:.1f} for '{text_to_render[:25]}...'")
+                        except Exception as html_e:
+                            print(f"  ❌ insert_htmlbox error: {html_e} for '{text_to_render[:40]}...'")
+                    else:
+                        # Fallback: TextWriter for Latin scripts
+                        selected_font = bold_font_obj if (is_bold_in_el and bold_font_obj) else regular_font_obj
+                        if selected_font:
+                            current_font_size = font_size
+                            text_width = selected_font.text_length(text_to_render, fontsize=current_font_size)
+                            if text_width > available_width and available_width > 0:
+                                current_font_size = max(font_size * (available_width / text_width), 4.0)
+                            max_h = bbox.height * 0.90
+                            if current_font_size > max_h:
+                                current_font_size = max(max_h, 4.0)
+                            baseline_y = bbox.y1 - (bbox.height * 0.15)
+                            try:
+                                tw.append(fitz.Point(bbox.x0, baseline_y), text_to_render,
+                                          font=selected_font, fontsize=current_font_size)
+                                tw_used = True
+                                insertions_done += 1
+                            except Exception as tw_e:
+                                print(f"  ❌ TextWriter error: {tw_e}")
+                        else:
+                            # Last resort: built-in font
+                            baseline_y = bbox.y1 - (bbox.height * 0.15)
+                            try:
+                                page.insert_text(fitz.Point(bbox.x0, baseline_y),
+                                                 text_to_render, fontsize=font_size,
+                                                 fontname=DEFAULT_FONT_REF, color=(0, 0, 0))
+                                insertions_done += 1
+                            except Exception as fb_e:
+                                print(f"  ⚠️ Fallback insert failed: {fb_e}")
 
                 except Exception as insert_e:
-                    print(f"  ❌ Error processing element to insert text '{text[:50]}...': {insert_e}")
-                    traceback.print_exc()
+                    print(f"  ❌ Error processing element: '{text[:50]}...' - {insert_e}")
+
+            # Write TextWriter content (only if used)
+            if tw_used:
+                try:
+                    tw.write_text(page, color=(0, 0, 0))
+                except Exception as tw_write_e:
+                    print(f"  ❌ Error writing TextWriter to page: {tw_write_e}")
 
             print(f"    ✅ Inserted {insertions_done} text elements on page {page_num + 1}")
 

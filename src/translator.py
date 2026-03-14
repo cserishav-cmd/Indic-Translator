@@ -1,10 +1,11 @@
 import time
 import re
-from src.config import llm
+from src.sarvam_service import sarvam_service
 from copy import deepcopy
 
 # Define the batch size
 BATCH_SIZE = 15
+
 
 # --- NEW: Robust patterns to protect technical content ---
 # We define them from most-specific to least-specific to avoid conflicts.
@@ -111,25 +112,95 @@ def _translate_batch(batch, target_lang, system_prompt):
         original_texts.append(protected_text)
         restoration_maps.append(restoration_map)
 
-    # 2. Combine batch into a single prompt string
-    prompt_string = "|||".join(original_texts)
+    # 2. Translate in chunks to respect Sarvam's 1000 character limit per API call
+    translated_batch_texts = []
     
-    # 3. Create the full prompt with the system message
-    full_prompt = f"{system_prompt}\n\nTranslate the following elements to {target_lang}. Maintain the '|||' separator.\n\nInput:\n{prompt_string}\n\nOutput:"
-    
-    # 4. Call the LLM
-    try:
-        response = llm.invoke(full_prompt)
-        translated_content = response.content if hasattr(response, 'content') else str(response)
-        translated_batch_texts = translated_content.strip().split("|||")
-    except Exception as e:
-        print(f"❌ LLM invocation failed: {e}")
-        return None # Signal failure
+    current_chunk_texts = []
+    current_chunk_length = 0
+    MAX_CHUNK_CHARS = 900  # Safety buffer below 1000 limit
 
-    # 5. Verify batch length
+    def translate_and_append_chunk(chunk):
+        """Helper to translate a prepared chunk of texts."""
+        if not chunk: return True
+        
+        import re
+        separator = "\n\n<SEP>\n\n"
+        prompt_string = separator.join(chunk)
+        try:
+            translated_content = sarvam_service.translate_text(prompt_string, target_lang, include_transliteration=False)
+            # Split case-insensitively and handle potential extra spaces added around the tag
+            translated_pieces = re.split(r'\s*<SEP>\s*', translated_content.strip(), flags=re.IGNORECASE)
+            
+            # If the API messed up the separator formatting, we fallback
+            if len(translated_pieces) != len(chunk):
+                raise ValueError(f"Mismatch in chunk translation: expected {len(chunk)} pieces, got {len(translated_pieces)}")
+                
+            translated_batch_texts.extend(translated_pieces)
+            return True
+            
+        except Exception as e:
+            print(f"⚠️ Sarvam chunk translation failed ({e}). Falling back to individual Sarvam calls for this chunk...")
+            for text_to_translate in chunk:
+                if text_to_translate.strip():
+                    try:
+                        t = sarvam_service.translate_text(text_to_translate, target_lang, include_transliteration=False)
+                        translated_batch_texts.append(t if t else text_to_translate)
+                    except Exception as fallback_e:
+                        print(f"❌ Individual Sarvam call failed: {fallback_e}")
+                        translated_batch_texts.append(text_to_translate)
+                else:
+                    translated_batch_texts.append(text_to_translate)
+            return True
+
+    # Process all texts into chunks
+    for text in original_texts:
+        text_len = len(text)
+        
+        # Scenario 1: The single text is massive and exceeds the limit itself.
+        if text_len > MAX_CHUNK_CHARS:
+            # Send current chunk first
+            if current_chunk_texts:
+                if not translate_and_append_chunk(current_chunk_texts): return None
+                current_chunk_texts = []
+                current_chunk_length = 0
+                
+            # Translate the massive text separately using Sarvam by splitting into smaller pieces
+            print(f"⚠️ Single text of length {text_len} exceeds Sarvam API limit. Splitting for Sarvam processing.")
+            if text.strip():
+                chunk_size = 800
+                translated_parts = []
+                for i in range(0, text_len, chunk_size):
+                    part = text[i:i+chunk_size]
+                    try:
+                        t = sarvam_service.translate_text(part, target_lang)
+                        translated_parts.append(t if t else part)
+                    except Exception as large_fallback_e:
+                        print(f"❌ Sarvam portion translation failed: {large_fallback_e}")
+                        translated_parts.append(part)
+                translated_batch_texts.append(" ".join(translated_parts))
+            else:
+                translated_batch_texts.append(text)
+                
+        # Scenario 2: Adding this text to current chunk exceeds limit. 
+        # So send current chunk, start a new one.
+        elif current_chunk_length + text_len + (len(current_chunk_texts) * 3) > MAX_CHUNK_CHARS:
+            if not translate_and_append_chunk(current_chunk_texts): return None
+            current_chunk_texts = [text]
+            current_chunk_length = text_len
+            
+        # Scenario 3: Text fits in current chunk.
+        else:
+            current_chunk_texts.append(text)
+            current_chunk_length += text_len
+
+    # Translate the final chunk
+    if current_chunk_texts:
+        if not translate_and_append_chunk(current_chunk_texts): return None
+
+    # 5. Verify batch length total
     if len(translated_batch_texts) != len(batch):
-        print(f"⚠️ Warning: Mismatch in translated batch length. Got {len(translated_batch_texts)}, expected {len(batch)}. Falling back.")
-        return None # Signal failure
+        print(f"⚠️ Warning: Mismatch in total translated batch length. Got {len(translated_batch_texts)}, expected {len(batch)}. Falling back.")
+        return None  # Signal failure
 
     # 6. Restore placeholders and create new elements
     restored_elements = []
@@ -151,12 +222,17 @@ def translate_elements(elements, target_lang, task_id=None, tasks=None):
     """
     Translates a list of document elements in batches, showing progress.
     """
+    from copy import deepcopy
+    if target_lang.lower() == 'auto':
+        print(f"--- Skipping translation (target is auto) for {len(elements)} elements ---")
+        return deepcopy(elements)
+
     print(f"--- Starting translation of {len(elements)} elements to {target_lang} ---")
     translated_elements = []
     total_elements = len(elements)
     
-    # --- NEW: Get the robust system prompt once ---
-    system_prompt = _get_system_prompt(target_lang)
+    # Remove system prompt logic as Sarvam strictly handles translation implicitly without instruction prompts
+    system_prompt = ""
 
     for i in range(0, total_elements, BATCH_SIZE):
         batch = elements[i:i + BATCH_SIZE]

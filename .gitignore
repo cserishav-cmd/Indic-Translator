@@ -21,3 +21,12 @@ htmlcov/
 .vscode/
 *.swp
 *.swo
+
+# Build / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Model artifacts
+models/
